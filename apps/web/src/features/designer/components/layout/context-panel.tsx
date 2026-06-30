@@ -1,4 +1,4 @@
-import { PanelLeft } from "lucide-react"
+import { Pin, PinOff } from "lucide-react"
 
 import { LayersPanel } from "@/features/designer/components/layers/layers-panel"
 import {
@@ -37,6 +37,7 @@ import { PanelIconTileButton } from "@workspace/ui/components/settings/panel-ico
 import { panelIconClassName } from "@workspace/ui/components/settings/settings-field-styles"
 
 type ContextPanelProps = {
+  layout?: "docked" | "floating"
   ui: DesignerUi
   frames: DesignerFrames
   getCanvasForFrame: (frameId: string) => HTMLCanvasElement | null
@@ -77,6 +78,7 @@ function getSelectedShapeLayer(
 }
 
 export function ContextPanel({
+  layout = "docked",
   ui,
   frames,
   getCanvasForFrame,
@@ -123,76 +125,96 @@ export function ContextPanel({
               ? "Shape"
               : getPanelTitle(selection)
 
-  return (
-    <InspectorPanel open={ui.panelOpen}>
-      <PanelFrame>
-        <PanelHeader
-          title={title}
-          actions={
-            <PanelIconTileButton
-              type="button"
-              aria-label="Toggle sidebar"
-              onClick={() => ui.togglePanel()}
-            >
-              <PanelLeft className={panelIconClassName} />
-            </PanelIconTileButton>
-          }
-        />
+  const panelContent = (
+    <PanelFrame className={layout === "floating" ? "h-full" : undefined}>
+      <PanelHeader
+        title={title}
+        actions={
+          <PanelIconTileButton
+            type="button"
+            aria-label={ui.panelPinned ? "Unpin sidebar" : "Pin sidebar"}
+            aria-pressed={ui.panelPinned}
+            onClick={() => ui.togglePanelPin()}
+          >
+            {ui.panelPinned ? (
+              <Pin className={panelIconClassName} />
+            ) : (
+              <PinOff className={panelIconClassName} />
+            )}
+          </PanelIconTileButton>
+        }
+      />
 
-        <PanelBody fill={contextPanelMode === "export"}>
-          {contextPanelMode === "export" ? (
-            <ExportSettingsPanel
-              frames={frames.frames}
-              getCanvasForFrame={getCanvasForFrame}
-              onFrameNameChange={frames.setFrameNameForFrame}
-              layers={layers}
-            />
-          ) : (
-            <PanelScrollArea>
-              {contextPanelMode === "layers" ? (
-                <LayersPanel
-                  ui={ui}
-                  frameId={activeFrameId}
-                  layers={layers}
-                  onReorder={onReorderLayers}
-                  onUpdateLayer={onUpdateTextLayer}
-                  onUpdateShapeLayer={onUpdateShapeLayer}
-                  onRemoveLayer={onRemoveLayer}
-                />
-              ) : selection.kind === "page" ? (
-                <PageSettingsPanel
-                  settings={frames.settings}
-                  dispatch={frames.dispatch}
-                  onImageUpload={onImageUpload}
-                />
-              ) : selectedTextLayer ? (
-                <TextLayerSettingsPanel
-                  layer={selectedTextLayer}
-                  trimWidthPx={trimWidthPx}
-                  trimHeightPx={trimHeightPx}
-                  onUpdate={(patch) =>
-                    onUpdateTextLayer(selectedTextLayer.id, patch)
-                  }
-                />
-              ) : selectedShapeLayer ? (
-                <ShapeLayerSettingsPanel
-                  layer={selectedShapeLayer}
-                  trimWidthPx={trimWidthPx}
-                  trimHeightPx={trimHeightPx}
-                  onUpdate={(patch) =>
-                    onUpdateShapeLayer(selectedShapeLayer.id, patch)
-                  }
-                  onFillImageUpload={(file) =>
-                    onShapeFillImageUpload(selectedShapeLayer.id, file)
-                  }
-                />
-              ) : (
-                <ObjectSettingsPanel />
-              )}
-            </PanelScrollArea>
-          )}
-        </PanelBody>
-      </PanelFrame>
+      <PanelBody fill={contextPanelMode === "export"}>
+        {contextPanelMode === "export" ? (
+          <ExportSettingsPanel
+            frames={frames.frames}
+            getCanvasForFrame={getCanvasForFrame}
+            onFrameNameChange={frames.setFrameNameForFrame}
+            layers={layers}
+          />
+        ) : (
+          <PanelScrollArea>
+            {contextPanelMode === "layers" ? (
+              <LayersPanel
+                ui={ui}
+                frameId={activeFrameId}
+                layers={layers}
+                onReorder={onReorderLayers}
+                onUpdateLayer={onUpdateTextLayer}
+                onUpdateShapeLayer={onUpdateShapeLayer}
+                onRemoveLayer={onRemoveLayer}
+              />
+            ) : selection.kind === "page" ? (
+              <PageSettingsPanel
+                settings={frames.settings}
+                dispatch={frames.dispatch}
+                onImageUpload={onImageUpload}
+              />
+            ) : selectedTextLayer ? (
+              <TextLayerSettingsPanel
+                layer={selectedTextLayer}
+                trimWidthPx={trimWidthPx}
+                trimHeightPx={trimHeightPx}
+                onUpdate={(patch) =>
+                  onUpdateTextLayer(selectedTextLayer.id, patch)
+                }
+              />
+            ) : selectedShapeLayer ? (
+              <ShapeLayerSettingsPanel
+                layer={selectedShapeLayer}
+                trimWidthPx={trimWidthPx}
+                trimHeightPx={trimHeightPx}
+                onUpdate={(patch) =>
+                  onUpdateShapeLayer(selectedShapeLayer.id, patch)
+                }
+                onFillImageUpload={(file) =>
+                  onShapeFillImageUpload(selectedShapeLayer.id, file)
+                }
+              />
+            ) : (
+              <ObjectSettingsPanel />
+            )}
+          </PanelScrollArea>
+        )}
+      </PanelBody>
+    </PanelFrame>
+  )
+
+  if (layout === "floating") {
+    return (
+      <aside
+        className="flex h-full w-full min-h-0 flex-col overflow-hidden bg-background"
+        aria-hidden={!ui.isPanelVisible}
+      >
+        {panelContent}
+      </aside>
+    )
+  }
+
+  return (
+    <InspectorPanel open={ui.isPanelVisible}>
+      {panelContent}
     </InspectorPanel>
   )
 }
