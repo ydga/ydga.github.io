@@ -1,7 +1,11 @@
 import { useCallback, useRef, useState } from "react"
 
 import {
+<<<<<<< HEAD
   duplicateLayersForFrame,
+=======
+  duplicateLayerInPlace as duplicateLayerInPlaceModel,
+>>>>>>> 95bc036 (Add Shift+Option drag-to-duplicate for canvas elements.)
   getLayersForFrame,
   removeLayersForFrame,
   reorderFrameLayers,
@@ -237,6 +241,16 @@ export function useDesignerLayers() {
     [revokeShapeFillImage]
   )
 
+  /** Leave a clone; optional `at` pins it when the source already moved. */
+  const duplicateLayerInPlace = useCallback(
+    (layerId: string, at?: { x: number; y: number }) => {
+      setLayers((current) =>
+        duplicateLayerInPlaceModel(current, layerId, at)
+      )
+    },
+    []
+  )
+
   const getFrameLayers = useCallback(
     (frameId: string) => getLayersForFrame(layers, frameId),
     [layers]
@@ -273,6 +287,7 @@ export function useDesignerLayers() {
     reorderLayers,
     removeLayersForFrame: removeLayersForFrameId,
     removeLayer,
+    duplicateLayerInPlace,
     setShapeFillImage,
     getFrameLayers,
     duplicateLayersToFrame,
