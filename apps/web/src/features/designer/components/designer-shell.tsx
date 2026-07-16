@@ -229,6 +229,10 @@ export function DesignerShell() {
     onReorderLayers: layers.reorderLayers,
     onUpdateTextLayer: layers.updateTextLayer,
     onUpdateShapeLayer: layers.updateShapeLayer,
+    onUpdateGroupLayer: layers.updateGroupLayer,
+    onRenameLayer: layers.renameLayer,
+    onGroupLayers: layers.groupLayers,
+    onUngroupLayer: layers.ungroupLayer,
     onRemoveLayer: layers.removeLayer,
     onShapeFillImageUpload: layers.setShapeFillImage,
   }
