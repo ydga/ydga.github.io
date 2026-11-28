@@ -15,7 +15,13 @@ export type ZoomMode = "fit" | "manual"
 export type CanvasTool = "select" | "text" | "shape"
 export type ShapeVariant = "circle" | "square" | "triangle" | "line"
 export type PanelMode = "document" | "export" | "layers"
-export type ToolbarTool = "pointer" | "text" | "shape" | "document" | "export"
+export type ToolbarTool =
+  | "pointer"
+  | "text"
+  | "shape"
+  | "document"
+  | "export"
+  | "settings"
 
 export function resolveContextPanelMode(
   toolbarTool: ToolbarTool,
@@ -26,7 +32,7 @@ export function resolveContextPanelMode(
     return "export"
   }
 
-  if (toolbarTool === "document") {
+  if (toolbarTool === "document" || toolbarTool === "settings") {
     return "document"
   }
 

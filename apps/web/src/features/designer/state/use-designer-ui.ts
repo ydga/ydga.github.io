@@ -83,6 +83,15 @@ export function useDesignerUi() {
         return
       }
 
+      if (tool === "settings") {
+        setCanvasToolState("select")
+        setPanelMode("document")
+        setPanelOpen(true)
+        setFrameEngagedId(pageId)
+        setSelection({ kind: "page", pageId })
+        return
+      }
+
       setCanvasToolState("select")
       setPanelMode(tool)
       setPanelOpen(true)

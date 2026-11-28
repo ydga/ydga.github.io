@@ -12,6 +12,7 @@ import {
   Frame,
   Minus,
   MousePointer2,
+  Settings2,
   Square,
   Triangle,
   Type,
@@ -57,6 +58,7 @@ const TOOLBAR_ITEMS: ToolbarItem[] = [
   { tool: "text", label: "Text", icon: Type },
   { tool: "document", label: "Frame", icon: Frame },
   { tool: "export", label: "Export", icon: Download },
+  { tool: "settings", label: "Settings", icon: Settings2 },
 ]
 
 const SHAPE_VARIANTS: Array<{
@@ -289,6 +291,11 @@ export function CanvasToolbar({ ui }: CanvasToolbarProps) {
 
     if (tool === "document") {
       ui.selectToolbarTool("document", ui.selection.pageId)
+      return
+    }
+
+    if (tool === "settings") {
+      ui.selectToolbarTool("settings", ui.selection.pageId)
       return
     }
 
