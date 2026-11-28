@@ -20,6 +20,7 @@ import {
 import type { LucideIcon } from "lucide-react"
 
 import type { DesignerUi } from "@/features/designer/state/use-designer-ui"
+import { AppPreferencesDialog } from "@/features/designer/components/layout/app-preferences-dialog"
 import type {
   ShapeVariant,
   ToolbarTool,
@@ -58,7 +59,6 @@ const TOOLBAR_ITEMS: ToolbarItem[] = [
   { tool: "text", label: "Text", icon: Type },
   { tool: "document", label: "Frame", icon: Frame },
   { tool: "export", label: "Export", icon: Download },
-  { tool: "settings", label: "Settings", icon: Settings2 },
 ]
 
 const SHAPE_VARIANTS: Array<{
@@ -189,6 +189,7 @@ export function CanvasToolbar({ ui }: CanvasToolbarProps) {
   const shapeToolIndex = 2
   const toolbarContainerRef = useRef<HTMLDivElement>(null)
   const shapeItemRef = useRef<HTMLDivElement>(null)
+  const [preferencesOpen, setPreferencesOpen] = useState(false)
   const [showAlternates, setShowAlternates] = useState(false)
   const [alternateTopPx, setAlternateTopPx] = useState<number | null>(null)
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -294,11 +295,6 @@ export function CanvasToolbar({ ui }: CanvasToolbarProps) {
       return
     }
 
-    if (tool === "settings") {
-      ui.selectToolbarTool("settings", ui.selection.pageId)
-      return
-    }
-
     ui.selectToolbarTool(tool)
   }
 
@@ -371,7 +367,31 @@ export function CanvasToolbar({ ui }: CanvasToolbarProps) {
 
           {afterShape.map(renderToolbarItem)}
         </SlidingNavIndicator>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <NavIconButton
+              aria-label="Settings"
+              aria-pressed={preferencesOpen}
+              aria-haspopup="dialog"
+              active={preferencesOpen}
+              className={cn(
+                preferencesOpen &&
+                  "text-white hover:bg-transparent hover:text-white [&_svg]:text-white hover:[&_svg]:text-white"
+              )}
+              onClick={() => setPreferencesOpen(true)}
+            >
+              <Settings2 aria-hidden />
+            </NavIconButton>
+          </TooltipTrigger>
+          <TooltipContent side="left">Preferences</TooltipContent>
+        </Tooltip>
       </div>
+
+      <AppPreferencesDialog
+        open={preferencesOpen}
+        onOpenChange={setPreferencesOpen}
+      />
     </div>
   )
 }
