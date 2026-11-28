@@ -38,8 +38,7 @@ jobs:
 
   storybook-tests:
     name: Storybook tests
-    # Playwright browser deps are not available on ubuntu 26.04 runners yet.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
