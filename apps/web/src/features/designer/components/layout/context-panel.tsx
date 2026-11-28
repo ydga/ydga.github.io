@@ -143,7 +143,6 @@ export function ContextPanel({
           {contextPanelMode === "export" ? (
             <ExportSettingsPanel
               frames={frames.frames}
-              activeFrameId={frames.activeFrameId}
               getCanvasForFrame={getCanvasForFrame}
               onFrameNameChange={frames.setFrameNameForFrame}
               layers={layers}

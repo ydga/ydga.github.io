@@ -17,7 +17,6 @@ import { cn } from "@workspace/ui/lib/utils"
 
 type ExportSettingsPanelProps = {
   frames: DesignerFrame[]
-  activeFrameId: string
   getCanvasForFrame: (frameId: string) => HTMLCanvasElement | null
   onFrameNameChange: (frameId: string, name: string) => void
   layers: Layer[]
@@ -29,7 +28,6 @@ function getFrameLayers(layers: Layer[], frameId: string) {
 
 export function ExportSettingsPanel({
   frames,
-  activeFrameId,
   getCanvasForFrame,
   onFrameNameChange,
   layers,
