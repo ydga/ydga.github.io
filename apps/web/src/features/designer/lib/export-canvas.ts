@@ -113,8 +113,19 @@ export async function downloadExport(
   ])
 }
 
+function waitForNextDownload(ms = 280) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
+}
+
 export async function downloadExports(jobs: ExportJob[]) {
-  for (const job of jobs) {
+  for (let index = 0; index < jobs.length; index += 1) {
+    const job = jobs[index]
+    if (index > 0) {
+      await waitForNextDownload()
+    }
+
     const settings = mergeExportOverrides(job.settings, job.overrides)
     const exportCanvas = await renderExportCanvas(
       settings,
