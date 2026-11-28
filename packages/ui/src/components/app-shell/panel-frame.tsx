@@ -2,6 +2,8 @@ import type { ReactNode } from "react"
 
 import {
   panelBodyClassName,
+  panelEmptyDescriptionClassName,
+  panelEmptyTitleClassName,
   panelHeaderClassName,
   panelPaddingClassName,
   panelStickyFooterClassName,
@@ -94,6 +96,24 @@ function PanelEmpty({ children, className }: PanelEmptyProps) {
   return <div className={cn(panelEmptyClassName, className)}>{children}</div>
 }
 
+function PanelEmptyTitle({
+  className,
+  ...props
+}: React.ComponentProps<"h3">) {
+  return (
+    <h3 className={cn(panelEmptyTitleClassName, className)} {...props} />
+  )
+}
+
+function PanelEmptyDescription({
+  className,
+  ...props
+}: React.ComponentProps<"p">) {
+  return (
+    <p className={cn(panelEmptyDescriptionClassName, className)} {...props} />
+  )
+}
+
 type PanelFooterProps = {
   children: ReactNode
   className?: string
@@ -108,6 +128,8 @@ function PanelFooter({ children, className }: PanelFooterProps) {
 export {
   PanelBody,
   PanelEmpty,
+  PanelEmptyDescription,
+  PanelEmptyTitle,
   PanelFooter,
   PanelFrame,
   PanelHeader,

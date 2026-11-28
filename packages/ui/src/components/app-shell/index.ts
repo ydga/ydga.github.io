@@ -3,6 +3,8 @@ export { InspectorPanel } from "./inspector-panel"
 export {
   PanelBody,
   PanelEmpty,
+  PanelEmptyDescription,
+  PanelEmptyTitle,
   PanelFooter,
   PanelFrame,
   PanelHeader,

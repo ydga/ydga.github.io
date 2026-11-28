@@ -1,7 +1,11 @@
 import { Layers } from "lucide-react"
 
 import { LayerList } from "@/features/designer/components/layers/layer-list"
-import { PanelEmpty } from "@workspace/ui/components/app-shell"
+import {
+  PanelEmpty,
+  PanelEmptyDescription,
+  PanelEmptyTitle,
+} from "@workspace/ui/components/app-shell"
 import {
   getLayersForFrame,
   type Layer,
@@ -40,11 +44,11 @@ export function LayersPanel({
         <div className="flex size-10 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
           <Layers className="size-4" aria-hidden />
         </div>
-        <p className="text-xs font-medium text-foreground">No layers yet</p>
-        <p className="max-w-[220px] text-[11px] leading-relaxed text-muted-foreground">
+        <PanelEmptyTitle>No layers yet</PanelEmptyTitle>
+        <PanelEmptyDescription>
           Elements you add to the canvas will appear here. Drag layers to change
           stacking order.
-        </p>
+        </PanelEmptyDescription>
       </PanelEmpty>
     )
   }

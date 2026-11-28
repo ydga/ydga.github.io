@@ -44,6 +44,13 @@ export const panelPaddingXClassName = "px-[var(--panel-padding)]"
 export const panelTitleClassName =
   "flex h-7 min-w-0 items-center truncate font-heading text-base font-medium leading-none text-foreground"
 
+/** Smallest heading tier in panel surfaces (empty states, placeholders). */
+export const panelEmptyTitleClassName =
+  "font-heading text-sm font-medium leading-none text-foreground"
+
+export const panelEmptyDescriptionClassName =
+  "max-w-[220px] text-xs leading-relaxed text-muted-foreground"
+
 export const panelHeaderClassName = cn(
   "flex shrink-0 items-center justify-between gap-3 border-b border-border/30 py-5",
   panelPaddingXClassName
