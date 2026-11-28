@@ -46,8 +46,7 @@ export function LayersPanel({
         </div>
         <PanelEmptyTitle>No layers yet</PanelEmptyTitle>
         <PanelEmptyDescription>
-          Elements you add to the canvas will appear here. Drag layers to change
-          stacking order.
+          Canvas elements appear here. Drag to reorder.
         </PanelEmptyDescription>
       </PanelEmpty>
     )
