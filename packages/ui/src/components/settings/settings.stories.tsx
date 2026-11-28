@@ -9,7 +9,17 @@ import {
   Ruler,
 } from "lucide-react"
 
+import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
 import { SettingsInput } from "@workspace/ui/components/settings/settings-input"
+import { SettingsSelect } from "@workspace/ui/components/settings/settings-select"
 import { cn } from "@workspace/ui/lib/utils"
 import { ProTooltipProvider } from "../tooltip"
 import { ToggleGroup, ToggleGroupItem } from "../toggle-group"
@@ -251,6 +261,53 @@ export const FramePresetGrid: Story = {
       </SettingSection>
     )
   },
+}
+
+export const FieldControlSizes: Story = {
+  name: "Input & select sizes",
+  render: () => (
+  <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
+      <p className="text-xs font-medium text-muted-foreground">
+        Panel (compact, 28px)
+      </p>
+      <div className="flex flex-col gap-2">
+        <SettingControl label="Value">
+          <SettingsInput size="sm" defaultValue="120" aria-label="Value" />
+        </SettingControl>
+        <SettingControl label="Unit">
+          <SettingsSelect size="sm" aria-label="Unit" defaultValue="px">
+            <option value="px">px</option>
+            <option value="%">%</option>
+          </SettingsSelect>
+        </SettingControl>
+      </div>
+    </div>
+    <div className="flex flex-col gap-3">
+      <p className="text-xs font-medium text-muted-foreground">
+        Main page (default, 36px)
+      </p>
+      <div className="grid w-full max-w-xs gap-3">
+        <div className="grid gap-2">
+          <Label htmlFor="form-input">Name</Label>
+          <Input id="form-input" size="default" placeholder="Document title" />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="form-select">Preset</Label>
+          <Select defaultValue="post">
+            <SelectTrigger id="form-select" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="post">Post</SelectItem>
+              <SelectItem value="story">Story</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </div>
+  </div>
+  ),
 }
 
 export const CompactInputs: Story = {

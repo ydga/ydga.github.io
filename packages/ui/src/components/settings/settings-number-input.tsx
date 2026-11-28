@@ -10,10 +10,12 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   settingsFieldClasses,
   settingsNumberFieldClassName,
+  type SettingsControlSize,
 } from "./settings-field-styles"
 import { useScrubNumber } from "./use-scrub-number"
 
 type SettingsNumberInputProps = Omit<ComponentProps<typeof Input>, "type"> & {
+  size?: SettingsControlSize
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void
 }
 
@@ -40,6 +42,7 @@ function parseNumberInput(value: ComponentProps<typeof Input>["value"]) {
 
 function SettingsNumberInput({
   className,
+  size = "sm",
   value: valueProp,
   defaultValue,
   min,
@@ -83,6 +86,7 @@ function SettingsNumberInput({
   return (
     <Input
       type="number"
+      size={size}
       min={min}
       max={max}
       step={step}

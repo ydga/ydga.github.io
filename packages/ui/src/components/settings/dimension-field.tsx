@@ -4,14 +4,12 @@ import {
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
 import {
-  settingsControlHeightClassName,
-  settingsInlineLabelAddonClassName,
-  settingsInlineLabelClassName,
+  settingsControlSizeClasses,
   settingsInputGroupClasses,
-  settingsControlLineHeightClassName,
   settingsLabelClassName,
   settingsNumberFieldClassName,
   settingsNumericTextClassName,
+  type SettingsControlSize,
 } from "./settings-field-styles"
 import {
   Tooltip,
@@ -46,6 +44,7 @@ type DimensionFieldProps = {
   disabledWidth?: boolean
   /** Overrides `disabled` for the height control only. */
   disabledHeight?: boolean
+  size?: SettingsControlSize
 }
 
 type DimensionInputProps = {
@@ -58,6 +57,7 @@ type DimensionInputProps = {
   ariaLabel: string
   onChange: (value: number) => void
   disabled?: boolean
+  size: SettingsControlSize
 }
 
 function DimensionInput({
@@ -70,7 +70,9 @@ function DimensionInput({
   ariaLabel,
   onChange,
   disabled,
+  size,
 }: DimensionInputProps) {
+  const sizeClasses = settingsControlSizeClasses(size)
   const { isScrubbing, scrubHandlers } = useScrubNumber({
     value,
     onChange,
@@ -82,9 +84,10 @@ function DimensionInput({
 
   return (
     <InputGroup
+      size={size}
       className={cn(
         settingsInputGroupClasses(
-          cn(settingsControlHeightClassName, "min-w-0 flex-1 cursor-ew-resize")
+          cn(sizeClasses.height, "min-w-0 flex-1 cursor-ew-resize")
         ),
         isScrubbing && "select-none"
       )}
@@ -92,13 +95,15 @@ function DimensionInput({
     >
       <InputGroupAddon
         align="inline-start"
-        className={cn(settingsInlineLabelAddonClassName, "cursor-ew-resize")}
+        className={cn(sizeClasses.inlineLabelAddon, "cursor-ew-resize")}
       >
         <Tooltip>
           <TooltipTrigger asChild>
             <span
               className={cn(
-                settingsInlineLabelClassName,
+                settingsLabelClassName,
+                sizeClasses.lineHeight,
+                sizeClasses.inlineLabel,
                 "cursor-ew-resize select-none"
               )}
             >
@@ -118,8 +123,8 @@ function DimensionInput({
         aria-label={ariaLabel}
         className={cn(
           settingsNumberFieldClassName,
-          settingsControlHeightClassName,
-          settingsControlLineHeightClassName,
+          sizeClasses.height,
+          sizeClasses.lineHeight,
           settingsNumericTextClassName,
           "min-w-0 py-0 pr-2 pl-0 text-right"
         )}
@@ -152,6 +157,7 @@ export function DimensionField({
   disabled,
   disabledWidth,
   disabledHeight,
+  size = "sm",
 }: DimensionFieldProps) {
   const unitLabel = unit ?? null
   const wMin = minWidth ?? min
@@ -175,6 +181,7 @@ export function DimensionField({
           ariaLabel="Width"
           onChange={onWidthChange}
           disabled={widthDisabled}
+          size={size}
         />
         <DimensionInput
           label="H"
@@ -186,6 +193,7 @@ export function DimensionField({
           ariaLabel="Height"
           onChange={onHeightChange}
           disabled={heightDisabled}
+          size={size}
         />
         {unitLabel ? (
           <span className="shrink-0 text-xs font-medium text-muted-foreground">

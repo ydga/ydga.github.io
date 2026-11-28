@@ -52,7 +52,7 @@ export const Primary: Story = {
 export const Small: Story = {
   render: () => (
     <div className="grid w-[180px] gap-2">
-      <Label htmlFor="fruit-select-sm">Fruit</Label>
+      <Label htmlFor="fruit-select-sm">Fruit (compact)</Label>
       <Select defaultValue="apple">
         <SelectTrigger id="fruit-select-sm" size="sm" className="w-full">
           <SelectValue />
@@ -62,6 +62,37 @@ export const Small: Story = {
           <SelectItem value="grape">Grape</SelectItem>
         </SelectContent>
       </Select>
+    </div>
+  ),
+}
+
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex w-[240px] flex-col gap-4">
+      <div className="grid gap-2">
+        <Label htmlFor="fruit-select-sm-2">Small (panels)</Label>
+        <Select defaultValue="apple">
+          <SelectTrigger id="fruit-select-sm-2" size="sm" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="apple">Apple</SelectItem>
+            <SelectItem value="banana">Banana</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="fruit-select-default">Default (forms)</Label>
+        <Select defaultValue="apple">
+          <SelectTrigger id="fruit-select-default" size="default" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="apple">Apple</SelectItem>
+            <SelectItem value="banana">Banana</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   ),
 }

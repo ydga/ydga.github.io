@@ -39,6 +39,7 @@ export function FrameNameField({
 }: FrameNameFieldProps) {
   return (
     <InputGroup
+      size="sm"
       className={cn(frameNameFieldClasses, className)}
       onClick={(event) => event.stopPropagation()}
     >

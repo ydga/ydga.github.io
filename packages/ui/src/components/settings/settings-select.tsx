@@ -12,15 +12,15 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 import {
-  settingsControlHeightClassName,
-  settingsInlineLabelAddonClassName,
-  settingsInlineLabelClassName,
+  settingsControlSizeClasses,
   settingsInputGroupClasses,
-  settingsControlLineHeightClassName,
+  settingsLabelClassName,
   settingsNumericTextClassName,
+  type SettingsControlSize,
 } from "./settings-field-styles"
 
-type SettingsSelectProps = ComponentProps<"select"> & {
+type SettingsSelectProps = Omit<ComponentProps<"select">, "size"> & {
+  size?: SettingsControlSize
   label?: ReactNode
   labelTooltip?: string
   wrapperClassName?: string
@@ -28,26 +28,42 @@ type SettingsSelectProps = ComponentProps<"select"> & {
 
 function SettingsSelect({
   className,
+  size = "sm",
   wrapperClassName,
   label,
   labelTooltip,
   children,
   ...props
 }: SettingsSelectProps) {
+  const sizeClasses = settingsControlSizeClasses(size)
   const hasLabel = label != null
 
   const labelNode = hasLabel ? (
     labelTooltip ? (
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className={cn(settingsInlineLabelClassName, "select-none")}>
+          <span
+            className={cn(
+              settingsLabelClassName,
+              sizeClasses.lineHeight,
+              sizeClasses.inlineLabel,
+              "select-none"
+            )}
+          >
             {label}
           </span>
         </TooltipTrigger>
         <TooltipContent side="top">{labelTooltip}</TooltipContent>
       </Tooltip>
     ) : (
-      <span className={cn(settingsInlineLabelClassName, "select-none")}>
+      <span
+        className={cn(
+          settingsLabelClassName,
+          sizeClasses.lineHeight,
+          sizeClasses.inlineLabel,
+          "select-none"
+        )}
+      >
         {label}
       </span>
     )
@@ -55,18 +71,15 @@ function SettingsSelect({
 
   return (
     <InputGroup
+      size={size}
       className={settingsInputGroupClasses(
-        cn(
-          "relative w-fit gap-0",
-          settingsControlHeightClassName,
-          wrapperClassName
-        )
+        cn("relative w-fit gap-0", sizeClasses.height, wrapperClassName)
       )}
     >
       {labelNode ? (
         <InputGroupAddon
           align="inline-start"
-          className={settingsInlineLabelAddonClassName}
+          className={sizeClasses.inlineLabelAddon}
         >
           {labelNode}
         </InputGroupAddon>
@@ -74,11 +87,12 @@ function SettingsSelect({
       <select
         data-slot="input-group-control"
         className={cn(
-          settingsControlHeightClassName,
+          sizeClasses.height,
           settingsNumericTextClassName,
           "min-w-0 flex-1 cursor-pointer appearance-none rounded-none border-0 bg-transparent py-0 pr-7 shadow-none outline-none focus:outline-none focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-none",
           hasLabel ? "pl-0 text-right" : "pl-2 text-left",
-          settingsControlLineHeightClassName,
+          sizeClasses.lineHeight,
+          size === "sm" ? "text-xs" : "text-sm",
           className
         )}
         {...props}
@@ -87,7 +101,10 @@ function SettingsSelect({
       </select>
       <ChevronDown
         aria-hidden
-        className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+        className={cn(
+          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
+          sizeClasses.selectChevron
+        )}
       />
     </InputGroup>
   )
