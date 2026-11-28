@@ -39,6 +39,9 @@ import { resolveTextLayerVisible } from "@/features/designer/model/text-layer-st
 import type { ShapeVariant } from "@/features/designer/model/ui-types"
 import { cn } from "@workspace/ui/lib/utils"
 
+const designerFrameShadowClassName =
+  "shadow-[0_1px_2px_oklch(0_0_0/0.06),0_10px_28px_-6px_oklch(0_0_0/0.12)] dark:shadow-[0_1px_2px_oklch(0_0_0/0.35),0_10px_28px_-6px_oklch(0_0_0/0.5)]"
+
 const MIN_PLACE_TEXT_W = 48
 const MIN_PLACE_TEXT_H = 36
 const MIN_PLACE_SHAPE_W = 8
@@ -603,21 +606,27 @@ export function CanvasStage({
 
   return (
     <div
-      ref={frameRef}
-      data-designer-canvas-frame
-      role="button"
-      tabIndex={0}
       className={cn(
-        "group/frame-chrome relative block shrink-0 outline-none",
-        canvasTool === "text" || canvasTool === "shape"
-          ? "cursor-crosshair"
-          : "cursor-default",
-        showBleedPreview || anyTextLayerAllowsPaintOverflow
-          ? "overflow-visible"
-          : "overflow-hidden"
+        "relative block shrink-0 transition-shadow",
+        designerFrameShadowClassName
       )}
       style={{ width: trimDisplayWidth, height: trimDisplayHeight }}
-      onPointerDown={handleFramePointerDown}
+    >
+      <div
+        ref={frameRef}
+        data-designer-canvas-frame
+        role="button"
+        tabIndex={0}
+        className={cn(
+          "group/frame-chrome relative block h-full w-full outline-none",
+          canvasTool === "text" || canvasTool === "shape"
+            ? "cursor-crosshair"
+            : "cursor-default",
+          showBleedPreview || anyTextLayerAllowsPaintOverflow
+            ? "overflow-visible"
+            : "overflow-hidden"
+        )}
+        onPointerDown={handleFramePointerDown}
       onClick={(event) => {
         if (suppressFrameClickAfterPlaceRef.current) {
           suppressFrameClickAfterPlaceRef.current = false
@@ -699,7 +708,7 @@ export function CanvasStage({
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 shadow-lg transition-shadow ring-inset",
+          "pointer-events-none absolute inset-0 ring-inset",
           !isPageSelected &&
             (settings.background.type === "transparent"
               ? "ring-1 ring-foreground/20 group-hover/frame-chrome:ring-foreground/30"
@@ -815,6 +824,7 @@ export function CanvasStage({
           onEndChange={onGradientEndChange}
         />
       ) : null}
+      </div>
     </div>
   )
 }
