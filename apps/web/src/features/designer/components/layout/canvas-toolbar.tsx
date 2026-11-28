@@ -9,9 +9,9 @@ import {
 import {
   Circle,
   Download,
-  Frame,
   Minus,
   MousePointer2,
+  Settings2,
   Square,
   Triangle,
   Type,
@@ -55,7 +55,7 @@ type ToolbarItem = {
 const TOOLBAR_ITEMS: ToolbarItem[] = [
   { tool: "pointer", label: "Pointer", icon: MousePointer2 },
   { tool: "text", label: "Text", icon: Type },
-  { tool: "document", label: "Frame", icon: Frame },
+  { tool: "document", label: "Settings", icon: Settings2 },
   { tool: "export", label: "Export", icon: Download },
 ]
 
