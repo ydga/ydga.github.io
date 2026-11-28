@@ -73,7 +73,7 @@ export function BottomStageBar({
   }
 
   return (
-      <div className="flex items-center justify-between gap-4 px-4 py-2">
+      <div className="flex items-center justify-between gap-4 bg-transparent px-4 py-2">
         <div className="flex min-w-0 items-center gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -95,7 +95,7 @@ export function BottomStageBar({
           <div className="flex min-w-0 scrollbar-thin overflow-x-auto">
             <div
               className={cn(
-                "rounded-squircle flex items-stretch bg-muted p-0.5 [corner-shape:round]",
+                "rounded-squircle flex items-stretch bg-transparent p-0.5 [corner-shape:round]",
                 settingsControlHeightClassName
               )}
               role="tablist"

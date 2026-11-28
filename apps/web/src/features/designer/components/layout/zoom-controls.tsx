@@ -39,7 +39,7 @@ export function ZoomControls({
         labelTooltip="Zoom"
         value={isPreset ? String(percent) : "custom"}
         aria-label="Zoom percentage"
-        wrapperClassName="w-[5.25rem]"
+        wrapperClassName="w-[5.25rem] border-0 !bg-transparent shadow-none dark:!bg-transparent"
         onChange={(event) => {
           const next = Number.parseInt(event.target.value, 10)
           if (next === 50 || next === 100 || next === 200) {

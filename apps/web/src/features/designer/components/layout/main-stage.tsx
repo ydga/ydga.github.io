@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react"
 import { BottomStageBar } from "@/features/designer/components/layout/bottom-stage-bar"
 import { CanvasViewport } from "@/features/designer/components/layout/canvas-viewport"
 import { CanvasToolbar } from "@/features/designer/components/layout/canvas-toolbar"
+import { stageChromeClassName } from "@/features/designer/components/layout/stage-chrome-styles"
 import {
   StageChrome,
   StageFooter,
@@ -91,7 +92,7 @@ export function MainStage({
   }
 
   return (
-    <StageSurface>
+    <StageSurface className={stageChromeClassName}>
       <StageChrome
         position="top-right"
         variant="frosted"
