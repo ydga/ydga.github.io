@@ -79,7 +79,7 @@ export function AppPreferencesDialog({
                   htmlFor={`theme-${value}`}
                   className={cn(
                     "flex cursor-pointer items-start gap-3 rounded-2xl border border-border/60 p-3 transition-colors",
-                    "hover:bg-muted/50 has-data-[state=checked]:border-ring has-data-[state=checked]:bg-muted/80"
+                    "hover:bg-muted/50 has-[[data-slot=radio-group-item][data-state=checked]]:border-ring has-[[data-slot=radio-group-item][data-state=checked]]:bg-muted/80"
                   )}
                 >
                   <RadioGroupItem

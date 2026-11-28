@@ -157,8 +157,13 @@
   @supports (corner-shape: squircle) {
     button:not([data-slot="switch"]):not([data-slot="toggle"]):not(
         [data-slot="toggle-group-item"]
-      ) {
+      ):not([data-slot="radio-group-item"]) {
       corner-shape: squircle;
+    }
+
+    [data-slot="radio-group-item"],
+    [data-slot="radio-group-indicator"] > span {
+      corner-shape: round;
     }
 
     [data-slot="button"]:not([data-variant="iconTile"]),
