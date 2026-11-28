@@ -45,7 +45,7 @@ export function ExportSettingsPanel({
     setPixelScale,
     setScreenFormat,
     setDpi,
-  } = useExportSelection(frames, activeFrameId)
+  } = useExportSelection(frames)
 
   const frameById = new Map(frames.map((frame) => [frame.id, frame]))
 
