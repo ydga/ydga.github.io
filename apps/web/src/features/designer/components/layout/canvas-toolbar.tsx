@@ -131,14 +131,18 @@ function ShapeAlternatesPanel({
         )}
       >
         {alternates.map(({ variant, label: itemLabel, icon: Icon }) => (
-          <NavIconButton
-            key={variant}
-            aria-label={itemLabel}
-            tabIndex={show ? 0 : -1}
-            onClick={() => ui.selectShapeTool(variant)}
-          >
-            <Icon aria-hidden />
-          </NavIconButton>
+          <Tooltip key={variant}>
+            <TooltipTrigger asChild>
+              <NavIconButton
+                aria-label={itemLabel}
+                tabIndex={show ? 0 : -1}
+                onClick={() => ui.selectShapeTool(variant)}
+              >
+                <Icon aria-hidden />
+              </NavIconButton>
+            </TooltipTrigger>
+            <TooltipContent side="top">{itemLabel}</TooltipContent>
+          </Tooltip>
         ))}
       </div>
     </div>
@@ -168,19 +172,24 @@ function ShapeToolControl({
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
     >
-      <NavIconButton
-        active={active}
-        aria-label={label}
-        aria-pressed={active}
-        aria-haspopup="listbox"
-        className={cn(
-          active &&
-            "text-white hover:bg-transparent hover:text-white [&_svg]:text-white hover:[&_svg]:text-white"
-        )}
-        onClick={() => ui.selectShapeTool()}
-      >
-        <ShapeIcon aria-hidden />
-      </NavIconButton>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <NavIconButton
+            active={active}
+            aria-label={label}
+            aria-pressed={active}
+            aria-haspopup="listbox"
+            className={cn(
+              active &&
+                "text-white hover:bg-transparent hover:text-white [&_svg]:text-white hover:[&_svg]:text-white"
+            )}
+            onClick={() => ui.selectShapeTool()}
+          >
+            <ShapeIcon aria-hidden />
+          </NavIconButton>
+        </TooltipTrigger>
+        <TooltipContent side="left">{label}</TooltipContent>
+      </Tooltip>
     </div>
   )
 }
