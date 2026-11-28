@@ -37,6 +37,7 @@ import {
 } from "@/features/designer/model/shape-layer-style"
 import { resolveTextLayerVisible } from "@/features/designer/model/text-layer-style"
 import type { ShapeVariant } from "@/features/designer/model/ui-types"
+import { backgroundSettingsToStyle } from "@/features/designer/lib/background-style"
 import { cn } from "@workspace/ui/lib/utils"
 
 const designerFrameShadowClassName =
@@ -300,6 +301,12 @@ export function CanvasStage({
     }
 
     context.clearRect(0, 0, canvasWidthPx, canvasHeightPx)
+    paintBackgroundFallback(
+      context,
+      canvasWidthPx,
+      canvasHeightPx,
+      settings.background
+    )
 
     const paintFallback = () => {
       if (!cancelled) {
@@ -691,19 +698,20 @@ export function CanvasStage({
       <canvas
         ref={setCanvasRef}
         className={cn(
-          "absolute block bg-transparent",
+          "absolute block",
           !showBleedPreview && "inset-0 h-full w-full"
         )}
-        style={
-          showBleedPreview
+        style={{
+          ...backgroundSettingsToStyle(settings.background),
+          ...(showBleedPreview
             ? {
                 left: -bleedDisplay,
                 top: -bleedDisplay,
                 width: canvasDisplayWidth,
                 height: canvasDisplayHeight,
               }
-            : undefined
-        }
+            : undefined),
+        }}
       />
       <div
         aria-hidden
