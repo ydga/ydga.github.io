@@ -72,14 +72,26 @@ function PanelScrollArea({
   return (
     <div
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+        "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain",
         padded && panelPaddingClassName,
         className
       )}
     >
-      {children}
+      <div className="flex min-h-full min-w-0 flex-1 flex-col">{children}</div>
     </div>
   )
+}
+
+const panelEmptyClassName =
+  "flex min-h-full w-full min-w-0 flex-1 flex-col items-center justify-center gap-2 text-center text-balance"
+
+type PanelEmptyProps = {
+  children: ReactNode
+  className?: string
+}
+
+function PanelEmpty({ children, className }: PanelEmptyProps) {
+  return <div className={cn(panelEmptyClassName, className)}>{children}</div>
 }
 
 type PanelFooterProps = {
@@ -95,8 +107,10 @@ function PanelFooter({ children, className }: PanelFooterProps) {
 
 export {
   PanelBody,
+  PanelEmpty,
   PanelFooter,
   PanelFrame,
   PanelHeader,
   PanelScrollArea,
+  panelEmptyClassName,
 }
