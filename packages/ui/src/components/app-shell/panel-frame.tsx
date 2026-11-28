@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import {
   panelBodyClassName,
   panelEmptyDescriptionClassName,
+  panelEmptyMediaClassName,
   panelEmptyTitleClassName,
   panelHeaderClassName,
   panelPaddingClassName,
@@ -114,6 +115,15 @@ function PanelEmptyDescription({
   )
 }
 
+function PanelEmptyMedia({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div className={cn(panelEmptyMediaClassName, className)} {...props} />
+  )
+}
+
 type PanelFooterProps = {
   children: ReactNode
   className?: string
@@ -129,6 +139,7 @@ export {
   PanelBody,
   PanelEmpty,
   PanelEmptyDescription,
+  PanelEmptyMedia,
   PanelEmptyTitle,
   PanelFooter,
   PanelFrame,

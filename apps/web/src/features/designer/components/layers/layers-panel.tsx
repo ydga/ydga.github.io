@@ -4,6 +4,7 @@ import { LayerList } from "@/features/designer/components/layers/layer-list"
 import {
   PanelEmpty,
   PanelEmptyDescription,
+  PanelEmptyMedia,
   PanelEmptyTitle,
 } from "@workspace/ui/components/app-shell"
 import {
@@ -41,9 +42,9 @@ export function LayersPanel({
   if (frameLayers.length === 0) {
     return (
       <PanelEmpty>
-        <div className="flex size-10 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-          <Layers className="size-4" aria-hidden />
-        </div>
+        <PanelEmptyMedia>
+          <Layers aria-hidden />
+        </PanelEmptyMedia>
         <PanelEmptyTitle>No layers yet</PanelEmptyTitle>
         <PanelEmptyDescription>
           Canvas elements appear here. Drag to reorder.

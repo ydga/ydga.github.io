@@ -51,6 +51,9 @@ export const panelEmptyTitleClassName =
 export const panelEmptyDescriptionClassName =
   "max-w-[220px] text-xs leading-relaxed text-muted-foreground"
 
+export const panelEmptyMediaClassName =
+  "flex size-10 shrink-0 items-center justify-center rounded-squircle bg-muted text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+
 export const panelHeaderClassName = cn(
   "flex shrink-0 items-center justify-between gap-3 border-b border-border/30 py-5",
   panelPaddingXClassName

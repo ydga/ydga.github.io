@@ -4,6 +4,7 @@ export {
   PanelBody,
   PanelEmpty,
   PanelEmptyDescription,
+  PanelEmptyMedia,
   PanelEmptyTitle,
   PanelFooter,
   PanelFrame,
