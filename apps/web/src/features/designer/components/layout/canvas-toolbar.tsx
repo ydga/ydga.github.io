@@ -366,26 +366,28 @@ export function CanvasToolbar({ ui }: CanvasToolbarProps) {
           </SlidingNavItem>
 
           {afterShape.map(renderToolbarItem)}
-        </SlidingNavIndicator>
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <NavIconButton
-              aria-label="Settings"
-              aria-pressed={preferencesOpen}
-              aria-haspopup="dialog"
-              active={preferencesOpen}
-              className={cn(
-                preferencesOpen &&
-                  "text-white hover:bg-transparent hover:text-white [&_svg]:text-white hover:[&_svg]:text-white"
-              )}
-              onClick={() => setPreferencesOpen(true)}
-            >
-              <Settings2 aria-hidden />
-            </NavIconButton>
-          </TooltipTrigger>
-          <TooltipContent side="left">Preferences</TooltipContent>
-        </Tooltip>
+          <SlidingNavItem>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <NavIconButton
+                  aria-label="Settings"
+                  aria-pressed={preferencesOpen}
+                  aria-haspopup="dialog"
+                  active={preferencesOpen}
+                  className={cn(
+                    preferencesOpen &&
+                      "text-white hover:bg-transparent hover:text-white [&_svg]:text-white hover:[&_svg]:text-white"
+                  )}
+                  onClick={() => setPreferencesOpen(true)}
+                >
+                  <Settings2 aria-hidden />
+                </NavIconButton>
+              </TooltipTrigger>
+              <TooltipContent side="left">Preferences</TooltipContent>
+            </Tooltip>
+          </SlidingNavItem>
+        </SlidingNavIndicator>
       </div>
 
       <AppPreferencesDialog

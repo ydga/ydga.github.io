@@ -3,10 +3,8 @@ import { useMemo, useRef } from "react"
 import { BottomStageBar } from "@/features/designer/components/layout/bottom-stage-bar"
 import { CanvasViewport } from "@/features/designer/components/layout/canvas-viewport"
 import { CanvasToolbar } from "@/features/designer/components/layout/canvas-toolbar"
-import { stageChromeClassName } from "@/features/designer/components/layout/stage-chrome-styles"
 import {
   StageChrome,
-  StageFooter,
   StageSurface,
 } from "@workspace/ui/components/app-shell"
 import { frameHasElements } from "@/features/designer/model/frames"
@@ -92,7 +90,7 @@ export function MainStage({
   }
 
   return (
-    <StageSurface className={stageChromeClassName}>
+    <StageSurface>
       <StageChrome
         position="top-right"
         variant="frosted"
@@ -132,8 +130,8 @@ export function MainStage({
         onTextLayerBeginTypingHandled={onTextLayerBeginTypingHandled}
       />
 
-      <StageFooter chromeRef={bottomChromeRef}>
-        <BottomStageBar
+      <BottomStageBar
+        fitChromeRef={bottomChromeRef}
         frames={frames.frames}
         activeFrameId={frames.activeFrameId}
         effectiveScale={ui.effectiveScale}
@@ -147,8 +145,7 @@ export function MainStage({
         activeFrameName={frames.frameName}
         onZoomScaleChange={ui.setZoomScale}
         onZoomFit={ui.zoomFit}
-        />
-      </StageFooter>
+      />
     </StageSurface>
   )
 }

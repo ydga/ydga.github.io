@@ -21,7 +21,6 @@ import {
   type ZoomMode,
 } from "@/features/designer/model/ui-types"
 import type { DesignerDispatch } from "@/features/designer/state/use-designer-settings"
-import { stageChromeClassName } from "@/features/designer/components/layout/stage-chrome-styles"
 import { cn } from "@workspace/ui/lib/utils"
 
 type CanvasViewportProps = {
@@ -160,13 +159,12 @@ export function CanvasViewport({
   return (
     <div
       ref={viewportRef}
-      className={cn("relative min-h-0 flex-1 overflow-hidden", stageChromeClassName)}
+      className="relative min-h-0 flex-1 overflow-hidden bg-stage-canvas"
     >
       <div
         ref={stageRef}
         className={cn(
-          "absolute inset-0 touch-none overscroll-none",
-          stageChromeClassName,
+          "absolute inset-0 touch-none overscroll-none bg-transparent",
           anyTextLayerAllowsPaintOverflow
             ? "overflow-visible"
             : "overflow-hidden",
