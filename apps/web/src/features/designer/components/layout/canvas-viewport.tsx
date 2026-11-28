@@ -159,7 +159,7 @@ export function CanvasViewport({
   return (
     <div
       ref={viewportRef}
-      className="relative min-h-0 flex-1 overflow-hidden bg-stage-canvas"
+      className="relative min-h-0 flex-1 overflow-hidden"
     >
       <div
         ref={stageRef}

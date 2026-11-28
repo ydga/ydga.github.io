@@ -135,8 +135,8 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  /* Lift stage above shell (like light theme inset) — input/muted-adjacent fill. */
-  --stage-canvas: oklch(0.22 0 0);
+  /* Match settings fields (`--muted`) so the rounded stage reads off the shell. */
+  --stage-canvas: var(--muted);
 }
 
 @layer base {
