@@ -185,11 +185,10 @@ export function CanvasViewport({
               transform: `translate(${pan.x}px, ${pan.y}px)`,
             }}
           >
-            <div className="flex max-w-full items-center gap-1 self-stretch">
+            <div className="flex max-w-full items-center gap-1">
               <FrameNameField
                 pageName={frameName}
                 onPageNameChange={onFrameNameChange}
-                className="min-w-0 flex-1"
               />
             </div>
             <CanvasStage

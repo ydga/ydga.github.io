@@ -19,8 +19,8 @@ import {
 } from "@workspace/ui/components/input-group"
 import { cn } from "@workspace/ui/lib/utils"
 
-const frameNameFieldClasses =
-  "h-7 w-full min-w-0 border-transparent bg-transparent shadow-none hover:bg-muted/50 has-[[data-slot=input-group-control]:focus-visible]:border-input has-[[data-slot=input-group-control]:focus-visible]:bg-background has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50"
+const frameNameFieldBaseClasses =
+  "h-7 border-transparent bg-transparent shadow-none hover:bg-muted/50 has-[[data-slot=input-group-control]:focus-visible]:border-input has-[[data-slot=input-group-control]:focus-visible]:bg-background has-[[data-slot=input-group-control]:focus-visible]:ring-[3px] has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50"
 
 type FrameNameFieldProps = {
   pageName: string
@@ -28,6 +28,8 @@ type FrameNameFieldProps = {
   onFocus?: () => void
   className?: string
   showIcon?: boolean
+  /** When true (default), width follows the label text; use false in full-width rows (export). */
+  hugContent?: boolean
 }
 
 export function FrameNameField({
@@ -36,10 +38,15 @@ export function FrameNameField({
   onFocus,
   className,
   showIcon = true,
+  hugContent = true,
 }: FrameNameFieldProps) {
   return (
     <InputGroup
-      className={cn(frameNameFieldClasses, className)}
+      className={cn(
+        frameNameFieldBaseClasses,
+        hugContent ? "w-fit max-w-full" : "w-full min-w-0",
+        className
+      )}
       onClick={(event) => event.stopPropagation()}
     >
       {showIcon ? (
@@ -52,7 +59,10 @@ export function FrameNameField({
         aria-label="Frame name"
         placeholder="Untitled"
         className={cn(
-          "h-7 min-w-0 flex-1 text-left text-xs font-medium",
+          "h-7 text-left text-xs font-medium",
+          hugContent
+            ? "field-sizing-content w-auto min-w-[5ch] max-w-[min(100%,32ch)] flex-none"
+            : "min-w-0 flex-1",
           showIcon ? "px-1" : "px-2"
         )}
         onChange={(event) => onPageNameChange(event.target.value)}

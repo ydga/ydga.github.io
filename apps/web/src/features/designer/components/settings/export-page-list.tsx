@@ -112,6 +112,7 @@ export function ExportPageList({
                 <FrameNameField
                   pageName={frame.name}
                   showIcon={false}
+                  hugContent={false}
                   onPageNameChange={(name) =>
                     onFrameNameChange(entry.frameId, name)
                   }
