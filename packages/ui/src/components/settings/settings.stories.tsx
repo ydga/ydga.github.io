@@ -276,7 +276,12 @@ export const FieldControlSizes: Story = {
           <SettingsInput size="sm" defaultValue="120" aria-label="Value" />
         </SettingControl>
         <SettingControl label="Unit">
-          <SettingsSelect size="sm" aria-label="Unit" defaultValue="px">
+          <SettingsSelect
+            size="sm"
+            label="U"
+            aria-label="Unit"
+            defaultValue="px"
+          >
             <option value="px">px</option>
             <option value="%">%</option>
           </SettingsSelect>

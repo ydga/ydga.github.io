@@ -35,6 +35,11 @@ export const fieldControlGroupHeightClasses: Record<FieldControlSize, string> = 
   default: "h-9",
 }
 
+export const fieldControlTextClasses: Record<FieldControlSize, string> = {
+  sm: "text-xs",
+  default: "text-sm",
+}
+
 export const fieldControlAddonTextClasses: Record<FieldControlSize, string> = {
   sm: "py-1 text-xs",
   default: "py-2 text-sm",

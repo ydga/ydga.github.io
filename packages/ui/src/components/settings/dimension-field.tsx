@@ -4,6 +4,7 @@ import {
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
 import {
+  settingsControlLabelClasses,
   settingsControlSizeClasses,
   settingsInputGroupClasses,
   settingsLabelClassName,
@@ -101,8 +102,7 @@ function DimensionInput({
           <TooltipTrigger asChild>
             <span
               className={cn(
-                settingsLabelClassName,
-                sizeClasses.lineHeight,
+                settingsControlLabelClasses(size),
                 sizeClasses.inlineLabel,
                 "cursor-ew-resize select-none"
               )}

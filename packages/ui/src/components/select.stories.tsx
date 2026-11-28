@@ -70,7 +70,9 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex w-[240px] flex-col gap-4">
       <div className="grid gap-2">
-        <Label htmlFor="fruit-select-sm-2">Small (panels)</Label>
+        <Label htmlFor="fruit-select-sm-2" size="sm">
+          Small (panels)
+        </Label>
         <Select defaultValue="apple">
           <SelectTrigger id="fruit-select-sm-2" size="sm" className="w-full">
             <SelectValue />
@@ -82,7 +84,9 @@ export const Sizes: Story = {
         </Select>
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="fruit-select-default">Default (forms)</Label>
+        <Label htmlFor="fruit-select-default" size="default">
+          Default (forms)
+        </Label>
         <Select defaultValue="apple">
           <SelectTrigger id="fruit-select-default" size="default" className="w-full">
             <SelectValue />

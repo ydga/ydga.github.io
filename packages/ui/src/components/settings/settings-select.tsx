@@ -12,9 +12,9 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 import {
+  settingsControlLabelClasses,
   settingsControlSizeClasses,
   settingsInputGroupClasses,
-  settingsLabelClassName,
   settingsNumericTextClassName,
   type SettingsControlSize,
 } from "./settings-field-styles"
@@ -44,8 +44,7 @@ function SettingsSelect({
         <TooltipTrigger asChild>
           <span
             className={cn(
-              settingsLabelClassName,
-              sizeClasses.lineHeight,
+              settingsControlLabelClasses(size),
               sizeClasses.inlineLabel,
               "select-none"
             )}
@@ -58,8 +57,7 @@ function SettingsSelect({
     ) : (
       <span
         className={cn(
-          settingsLabelClassName,
-          sizeClasses.lineHeight,
+          settingsControlLabelClasses(size),
           sizeClasses.inlineLabel,
           "select-none"
         )}
@@ -92,7 +90,7 @@ function SettingsSelect({
           "min-w-0 flex-1 cursor-pointer appearance-none rounded-none border-0 bg-transparent py-0 pr-7 shadow-none outline-none focus:outline-none focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-none",
           hasLabel ? "pl-0 text-right" : "pl-2 text-left",
           sizeClasses.lineHeight,
-          size === "sm" ? "text-xs" : "text-sm",
+          sizeClasses.text,
           className
         )}
         {...props}

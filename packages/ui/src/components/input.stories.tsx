@@ -45,11 +45,15 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex w-[320px] flex-col gap-4">
       <div className="grid gap-2">
-        <Label htmlFor="input-sm">Small (panels)</Label>
+        <Label htmlFor="input-sm" size="sm">
+          Small (panels)
+        </Label>
         <Input id="input-sm" size="sm" placeholder="28px height" />
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="input-default">Default (forms)</Label>
+        <Label htmlFor="input-default" size="default">
+          Default (forms)
+        </Label>
         <Input id="input-default" size="default" placeholder="36px height" />
       </div>
     </div>

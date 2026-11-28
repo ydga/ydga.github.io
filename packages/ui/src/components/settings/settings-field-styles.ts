@@ -1,5 +1,6 @@
 import {
   fieldControlGroupHeightClasses,
+  fieldControlTextClasses,
   type FieldControlSize,
 } from "@workspace/ui/lib/field-control-size"
 import { cn } from "@workspace/ui/lib/utils"
@@ -10,6 +11,7 @@ const settingsControlSizeTokens: Record<
   SettingsControlSize,
   {
     height: string
+    text: string
     lineHeight: string
     inlineLabel: string
     inlineLabelAddon: string
@@ -19,6 +21,7 @@ const settingsControlSizeTokens: Record<
 > = {
   sm: {
     height: fieldControlGroupHeightClasses.sm,
+    text: fieldControlTextClasses.sm,
     lineHeight: "leading-4",
     inlineLabel: "inline-flex size-7 items-center justify-center",
     inlineLabelAddon: "size-7 shrink-0 !p-0",
@@ -27,6 +30,7 @@ const settingsControlSizeTokens: Record<
   },
   default: {
     height: fieldControlGroupHeightClasses.default,
+    text: fieldControlTextClasses.default,
     lineHeight: "leading-5",
     inlineLabel: "inline-flex size-9 items-center justify-center",
     inlineLabelAddon: "size-9 shrink-0 !p-0",
@@ -39,6 +43,21 @@ export function settingsControlSizeClasses(size: SettingsControlSize = "sm") {
   return settingsControlSizeTokens[size]
 }
 
+/** Inline / prefix label text — same scale as the control value, muted color. */
+export function settingsControlLabelClasses(size: SettingsControlSize = "sm") {
+  const tokens = settingsControlSizeTokens[size]
+  return cn(
+    "font-medium text-muted-foreground",
+    tokens.text,
+    tokens.lineHeight
+  )
+}
+
+export function settingsInlineLabelClasses(size: SettingsControlSize = "sm") {
+  const tokens = settingsControlSizeTokens[size]
+  return cn(settingsControlLabelClasses(size), tokens.inlineLabel)
+}
+
 /** @deprecated Prefer `settingsControlSizeClasses("sm").height` or `size="sm"` on controls. */
 export const settingsControlHeightClassName =
   settingsControlSizeTokens.sm.height
@@ -47,6 +66,7 @@ export const settingsControlHeightClassName =
 export const settingsControlLineHeightClassName =
   settingsControlSizeTokens.sm.lineHeight
 export const settingsNumericTextClassName = "settings-numeric"
+/** Section / group headings above controls (not inline value labels). */
 export const settingsLabelClassName =
   "text-xs font-medium text-muted-foreground"
 
@@ -54,11 +74,7 @@ export const settingsLabelClassName =
 export const settingsInlineLabelAddonClassName =
   settingsControlSizeTokens.sm.inlineLabelAddon
 
-export const settingsInlineLabelClassName = cn(
-  settingsLabelClassName,
-  settingsControlSizeTokens.sm.lineHeight,
-  settingsControlSizeTokens.sm.inlineLabel
-)
+export const settingsInlineLabelClassName = settingsInlineLabelClasses("sm")
 
 export const settingsFieldClassName =
   "border-0 bg-muted shadow-none focus-visible:border focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-muted/80"
