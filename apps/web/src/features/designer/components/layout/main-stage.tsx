@@ -3,7 +3,11 @@ import { useMemo, useRef } from "react"
 import { BottomStageBar } from "@/features/designer/components/layout/bottom-stage-bar"
 import { CanvasViewport } from "@/features/designer/components/layout/canvas-viewport"
 import { CanvasToolbar } from "@/features/designer/components/layout/canvas-toolbar"
-import { FloatingChrome } from "@/features/designer/components/layout/floating-chrome"
+import {
+  StageChrome,
+  StageFooter,
+  StageSurface,
+} from "@workspace/ui/components/app-shell"
 import { frameHasElements } from "@/features/designer/model/frames"
 import { getLayersForFrame } from "@/features/designer/model/layers"
 import type {
@@ -87,15 +91,15 @@ export function MainStage({
   }
 
   return (
-    <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[18px] bg-stage-canvas">
-      <FloatingChrome
+    <StageSurface>
+      <StageChrome
         position="top-right"
         variant="frosted"
         fitChromeRef={toolbarChromeRef}
         innerClassName="overflow-visible"
       >
         <CanvasToolbar ui={ui} />
-      </FloatingChrome>
+      </StageChrome>
 
       <CanvasViewport
         activeFrame={activeFrame}
@@ -127,8 +131,8 @@ export function MainStage({
         onTextLayerBeginTypingHandled={onTextLayerBeginTypingHandled}
       />
 
-      <BottomStageBar
-        fitChromeRef={bottomChromeRef}
+      <StageFooter chromeRef={bottomChromeRef}>
+        <BottomStageBar
         frames={frames.frames}
         activeFrameId={frames.activeFrameId}
         effectiveScale={ui.effectiveScale}
@@ -142,7 +146,8 @@ export function MainStage({
         activeFrameName={frames.frameName}
         onZoomScaleChange={ui.setZoomScale}
         onZoomFit={ui.zoomFit}
-      />
-    </main>
+        />
+      </StageFooter>
+    </StageSurface>
   )
 }

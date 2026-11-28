@@ -39,10 +39,10 @@ const SHAPE_PICKER_OPEN_DELAY_MS = 500
 const SHAPE_PICKER_CLOSE_DELAY_MS = 100
 const SHAPE_PICKER_NAV_GAP_PX = 6
 
-/** Keep in sync with {@link FloatingChrome} frosted inner `p-1.5`. */
+/** Keep in sync with {@link StageChrome} frosted inner `p-1.5`. */
 const TOOLBAR_INNER_PADDING_CLASSNAME = "p-1.5"
 
-/** Matches {@link FloatingChrome} frosted inner — keep shape picker visually aligned with main tools. */
+/** Matches {@link StageChrome} frosted inner — keep shape picker visually aligned with main tools. */
 const TOOLBAR_CHROME_CLASSNAME =
   "rounded-squircle bg-background/90 p-1.5 shadow-lg backdrop-blur-md"
 

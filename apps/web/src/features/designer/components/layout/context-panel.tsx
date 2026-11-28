@@ -26,14 +26,15 @@ import {
 } from "@/features/designer/model/ui-types"
 import type { DesignerFrames } from "@/features/designer/state/use-designer-frames"
 import type { DesignerUi } from "@/features/designer/state/use-designer-ui"
-import { PanelIconTileButton } from "@workspace/ui/components/settings/panel-icon-tile-button"
 import {
-  panelHeaderClassName,
-  panelIconClassName,
-  panelPaddingClassName,
-  panelTitleClassName,
-} from "@workspace/ui/components/settings/settings-field-styles"
-import { cn } from "@workspace/ui/lib/utils"
+  InspectorPanel,
+  PanelBody,
+  PanelFrame,
+  PanelHeader,
+  PanelScrollArea,
+} from "@workspace/ui/components/app-shell"
+import { PanelIconTileButton } from "@workspace/ui/components/settings/panel-icon-tile-button"
+import { panelIconClassName } from "@workspace/ui/components/settings/settings-field-styles"
 
 type ContextPanelProps = {
   ui: DesignerUi
@@ -123,26 +124,22 @@ export function ContextPanel({
               : getPanelTitle(selection)
 
   return (
-    <aside
-      className={cn(
-        "flex shrink-0 flex-col bg-background transition-[width,margin] duration-200 ease-out",
-        ui.panelOpen ? "w-[var(--panel-width)]" : "w-0 overflow-hidden"
-      )}
-      aria-hidden={!ui.panelOpen}
-    >
-      <div className="flex h-full w-[var(--panel-width)] flex-col">
-        <div className={panelHeaderClassName}>
-          <h2 className={panelTitleClassName}>{title}</h2>
-          <PanelIconTileButton
-            type="button"
-            aria-label="Toggle sidebar"
-            onClick={() => ui.togglePanel()}
-          >
-            <PanelLeft className={panelIconClassName} />
-          </PanelIconTileButton>
-        </div>
+    <InspectorPanel open={ui.panelOpen}>
+      <PanelFrame>
+        <PanelHeader
+          title={title}
+          actions={
+            <PanelIconTileButton
+              type="button"
+              aria-label="Toggle sidebar"
+              onClick={() => ui.togglePanel()}
+            >
+              <PanelLeft className={panelIconClassName} />
+            </PanelIconTileButton>
+          }
+        />
 
-        <div className="flex min-h-0 flex-1 flex-col">
+        <PanelBody fill={contextPanelMode === "export"}>
           {contextPanelMode === "export" ? (
             <ExportSettingsPanel
               frames={frames.frames}
@@ -152,12 +149,7 @@ export function ContextPanel({
               layers={layers}
             />
           ) : (
-            <div
-              className={cn(
-                "min-h-0 flex-1 overflow-y-auto overscroll-contain",
-                panelPaddingClassName
-              )}
-            >
+            <PanelScrollArea>
               {contextPanelMode === "layers" ? (
                 <LayersPanel
                   ui={ui}
@@ -198,10 +190,10 @@ export function ContextPanel({
               ) : (
                 <ObjectSettingsPanel />
               )}
-            </div>
+            </PanelScrollArea>
           )}
-        </div>
-      </div>
-    </aside>
+        </PanelBody>
+      </PanelFrame>
+    </InspectorPanel>
   )
 }

@@ -1,4 +1,3 @@
-import type { Ref } from "react"
 import { ChevronLeft, ChevronRight, Copy, Plus } from "lucide-react"
 
 import { RemoveFrameButton } from "@/features/designer/components/layout/page-controls"
@@ -35,7 +34,6 @@ type BottomStageBarProps = {
   activeFrameName: string
   onZoomScaleChange: (scale: number) => void
   onZoomFit: () => void
-  fitChromeRef?: Ref<HTMLDivElement>
 }
 
 export function BottomStageBar({
@@ -52,7 +50,6 @@ export function BottomStageBar({
   activeFrameName,
   onZoomScaleChange,
   onZoomFit,
-  fitChromeRef,
 }: BottomStageBarProps) {
   const activeIndex = frames.findIndex((frame) => frame.id === activeFrameId)
   const canGoPrev = activeIndex > 0
@@ -76,7 +73,6 @@ export function BottomStageBar({
   }
 
   return (
-    <div ref={fitChromeRef} className="relative z-20 shrink-0">
       <div className="flex items-center justify-between gap-4 px-4 py-2">
         <div className="flex min-w-0 items-center gap-1">
           <Tooltip>
@@ -216,6 +212,5 @@ export function BottomStageBar({
           className="shrink-0"
         />
       </div>
-    </div>
   )
 }
