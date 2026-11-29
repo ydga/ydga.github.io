@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef } from "react"
 
 import { CanvasStage } from "@/features/designer/components/layout/canvas-stage"
 import { FrameNameField } from "@/features/designer/components/layout/page-controls"
@@ -135,6 +135,30 @@ export function CanvasViewport({
     displayScaleRef.current = displayScale
   }, [displayScale])
 
+  const clearSelectionOutsideCanvas = useCallback(
+    (event: React.MouseEvent) => {
+      if (canvasTool === "text" || canvasTool === "shape") {
+        return
+      }
+      const target = event.target
+      if (!(target instanceof HTMLElement)) {
+        return
+      }
+      if (target.closest("[data-designer-canvas-frame]")) {
+        return
+      }
+      if (
+        target.closest(
+          "input, button, textarea, select, a, [contenteditable=true], [data-slot=input-group-control]"
+        )
+      ) {
+        return
+      }
+      onDeselectFrameElement(activeFrame.id)
+    },
+    [activeFrame.id, canvasTool, onDeselectFrameElement]
+  )
+
   useEffect(() => {
     const viewport = viewportRef.current
     if (!viewport) {
@@ -164,6 +188,7 @@ export function CanvasViewport({
     <div
       ref={viewportRef}
       className="relative min-h-0 flex-1 overflow-hidden"
+      onClick={clearSelectionOutsideCanvas}
     >
       <div
         ref={stageRef}
@@ -177,6 +202,7 @@ export function CanvasViewport({
             (isDragging ? "cursor-grabbing" : "cursor-default")
         )}
         style={{ padding: safeAreaInset }}
+        onClick={clearSelectionOutsideCanvas}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

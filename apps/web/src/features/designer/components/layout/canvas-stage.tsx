@@ -963,12 +963,8 @@ export function CanvasStage({
           return
         }
 
-        if (
-          selection.kind === "element" &&
-          selection.pageId === frameId &&
-          onDeselectElement
-        ) {
-          onDeselectElement()
+        if (selection.pageId === frameId) {
+          onDeselectElement?.()
         }
       }}
       onDoubleClick={(event) => {
