@@ -42,6 +42,7 @@ export function FrameNameField({
 }: FrameNameFieldProps) {
   return (
     <InputGroup
+      size="sm"
       className={cn(
         frameNameFieldBaseClasses,
         hugContent ? "w-fit max-w-full" : "w-full min-w-0",

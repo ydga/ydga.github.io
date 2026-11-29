@@ -459,6 +459,7 @@ export function TextLayerSettingsPanel({
           </div>
           <div className="min-w-0 flex-1">
             <InputGroup
+              size="sm"
               className={cn(
                 settingsInputGroupClasses(
                   cn(
@@ -496,6 +497,7 @@ export function TextLayerSettingsPanel({
         </div>
         <div className="flex min-w-0 gap-2">
           <InputGroup
+            size="sm"
             className={settingsInputGroupClasses(
               cn(settingsControlHeightClassName, "min-w-0 flex-1")
             )}
@@ -566,6 +568,7 @@ export function TextLayerSettingsPanel({
             />
           </InputGroup>
           <InputGroup
+            size="sm"
             className={settingsInputGroupClasses(
               cn(settingsControlHeightClassName, "min-w-0 flex-1")
             )}
@@ -724,6 +727,7 @@ export function TextLayerSettingsPanel({
             onChange={(next) => onUpdate({ color: normalizeHexColor(next) })}
           />
           <InputGroup
+            size="sm"
             className={cn(
               settingsInputGroupClasses(
                 cn(

@@ -50,6 +50,7 @@ export function TextLayerFontFamilyPicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <InputGroup
+        size="sm"
         className={settingsInputGroupClasses(
           cn("relative w-full min-w-0 gap-0", settingsControlHeightClassName)
         )}

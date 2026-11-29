@@ -75,6 +75,7 @@ function OpacityPercentField({
 
   return (
     <InputGroup
+      size="sm"
       className={cn(
         settingsInputGroupClasses(
           cn(
@@ -151,6 +152,7 @@ function StrokeWidthField({ value, onChange }: StrokeWidthFieldProps) {
 
   return (
     <InputGroup
+      size="sm"
       className={cn(
         settingsInputGroupClasses(
           cn(settingsControlHeightClassName, "w-16 shrink-0 cursor-ew-resize")
