@@ -30,6 +30,8 @@ type DragSession =
       startY: number
       startW: number
       startH: number
+      /** Clone created once Shift+Option is held during this move. */
+      duplicated: boolean
     }
   | {
       kind: "resize"
@@ -51,7 +53,11 @@ type ShapeLayerBoxProps = {
   getFrameElement: () => HTMLElement | null
   onUpdate: (patch: ShapeLayerUpdatePatch) => void
   onSelect: () => void
+  /** Shift+Option while dragging: leave a clone at `at` (drag start). */
+  onDuplicateInPlace: (at: { x: number; y: number }) => void
 }
+
+const DUPLICATE_MOVE_THRESHOLD_TRIM_PX = 2
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
@@ -118,28 +124,66 @@ function applyCornerResize(
   const { x: sx, y: sy, w: sw, h: sh } = start
   const right = sx + sw
   const bottom = sy + sh
+  if (sw <= 0 || sh <= 0 || !Number.isFinite(sw) || !Number.isFinite(sh)) {
+    return {
+      x: sx,
+      y: sy,
+      w: Math.max(MIN_W_TRIM, sw),
+      h: Math.max(MIN_H_TRIM, sh),
+    }
+  }
+
+  // Uniform scale from the opposite corner so aspect ratio stays locked.
+  const kMin = Math.max(MIN_W_TRIM / sw, MIN_H_TRIM / sh)
+  let rawW: number
+  let rawH: number
+  let kMax: number
 
   switch (handle) {
     case "se": {
-      const w = clamp(px - sx, MIN_W_TRIM, trimW - sx)
-      const h = clamp(py - sy, MIN_H_TRIM, trimH - sy)
-      return { x: sx, y: sy, w, h }
+      rawW = px - sx
+      rawH = py - sy
+      kMax = Math.min((trimW - sx) / sw, (trimH - sy) / sh)
+      break
     }
     case "nw": {
-      const newLeft = clamp(px, 0, right - MIN_W_TRIM)
-      const newTop = clamp(py, 0, bottom - MIN_H_TRIM)
-      return { x: newLeft, y: newTop, w: right - newLeft, h: bottom - newTop }
+      rawW = right - px
+      rawH = bottom - py
+      kMax = Math.min(right / sw, bottom / sh)
+      break
     }
     case "ne": {
-      const w = clamp(px - sx, MIN_W_TRIM, trimW - sx)
-      const newTop = clamp(py, 0, bottom - MIN_H_TRIM)
-      return { x: sx, y: newTop, w, h: bottom - newTop }
+      rawW = px - sx
+      rawH = bottom - py
+      kMax = Math.min((trimW - sx) / sw, bottom / sh)
+      break
     }
     case "sw": {
-      const newLeft = clamp(px, 0, right - MIN_W_TRIM)
-      const h = clamp(py - sy, MIN_H_TRIM, trimH - sy)
-      return { x: newLeft, y: sy, w: right - newLeft, h }
+      rawW = right - px
+      rawH = py - sy
+      kMax = Math.min(right / sw, (trimH - sy) / sh)
+      break
     }
+  }
+
+  let k = Math.min(rawW / sw, rawH / sh)
+  if (!Number.isFinite(k)) {
+    k = kMin
+  }
+  k = clamp(k, kMin, Math.max(kMin, kMax))
+
+  const w = k * sw
+  const h = k * sh
+
+  switch (handle) {
+    case "se":
+      return { x: sx, y: sy, w, h }
+    case "nw":
+      return { x: right - w, y: bottom - h, w, h }
+    case "ne":
+      return { x: sx, y: bottom - h, w, h }
+    case "sw":
+      return { x: right - w, y: sy, w, h }
   }
 }
 
@@ -357,6 +401,7 @@ export function ShapeLayerBox({
   getFrameElement,
   onUpdate,
   onSelect,
+  onDuplicateInPlace,
 }: ShapeLayerBoxProps) {
   const dragSessionRef = useRef<DragSession | null>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -390,6 +435,19 @@ export function ShapeLayerBox({
     if (session.kind === "move") {
       const dx = pt.x - session.trimStartX
       const dy = pt.y - session.trimStartY
+
+      // Shift+Option (Alt) held during the drag — leave a clone at the start.
+      if (
+        !session.duplicated &&
+        ev.shiftKey &&
+        ev.altKey &&
+        dx * dx + dy * dy >=
+          DUPLICATE_MOVE_THRESHOLD_TRIM_PX * DUPLICATE_MOVE_THRESHOLD_TRIM_PX
+      ) {
+        onDuplicateInPlace({ x: session.startX, y: session.startY })
+        session.duplicated = true
+      }
+
       const x = clamp(session.startX + dx, 0, trimWidthPx - session.startW)
       const y = clamp(session.startY + dy, 0, trimHeightPx - session.startH)
       onUpdate({ x, y })
@@ -409,7 +467,12 @@ export function ShapeLayerBox({
       trimWidthPx,
       trimHeightPx
     )
-    onUpdate(next)
+    onUpdate({
+      x: next.x,
+      y: next.y,
+      width: next.w,
+      height: next.h,
+    })
   }
 
   function onPointerUp(ev: PointerEvent) {
@@ -421,7 +484,7 @@ export function ShapeLayerBox({
   }
 
   function startMove(event: React.PointerEvent) {
-    if (!isSelected || event.button !== 0) {
+    if (event.button !== 0) {
       return
     }
 
@@ -444,6 +507,7 @@ export function ShapeLayerBox({
       startY: layer.y,
       startW: layer.width,
       startH: layer.height,
+      duplicated: false,
     }
     setIsDragging(true)
 
@@ -453,8 +517,12 @@ export function ShapeLayerBox({
   }
 
   function startResize(handle: ResizeHandle, event: React.PointerEvent) {
+    if (event.button !== 0) {
+      return
+    }
     event.stopPropagation()
     event.preventDefault()
+    onSelect()
 
     dragSessionRef.current = {
       kind: "resize",
@@ -467,6 +535,9 @@ export function ShapeLayerBox({
     }
     setIsDragging(true)
 
+    const el = event.currentTarget as HTMLElement
+    el.setPointerCapture(event.pointerId)
+
     window.addEventListener("pointermove", onPointerMove)
     window.addEventListener("pointerup", onPointerUp)
     window.addEventListener("pointercancel", onPointerUp)
@@ -476,16 +547,22 @@ export function ShapeLayerBox({
     <div
       data-designer-shape-box
       className={cn(
-        "pointer-events-auto absolute touch-none",
-        isSelected && !isDragging && "cursor-move"
+        "pointer-events-auto absolute touch-none overflow-visible",
+        !isDragging && "cursor-move"
       )}
       style={{ left, top, width, height, zIndex }}
       onPointerDown={(event) => {
+        const target = event.target as HTMLElement
+        // Resize handles manage their own gesture — do not start a move.
+        if (target.closest("[data-designer-shape-handle]")) {
+          event.stopPropagation()
+          return
+        }
         event.stopPropagation()
         onSelect()
-        if (isSelected) {
-          startMove(event)
-        }
+        // Start move on the same press that selects — `isSelected` is still
+        // false in this render, so gating on it forced a second press to drag.
+        startMove(event)
       }}
     >
       <svg
@@ -505,9 +582,10 @@ export function ShapeLayerBox({
             <button
               key={id}
               type="button"
+              data-designer-shape-handle
               aria-label={`Resize ${layer.name}`}
               className={cn(
-                "absolute z-10 size-2 rounded-sm border border-[#7c3aed] bg-white",
+                "absolute z-20 size-2.5 rounded-sm border border-[#7c3aed] bg-white touch-none",
                 className
               )}
               style={{ cursor, margin: `calc(-1 * (${HANDLE_STICK_OUT}))` }}

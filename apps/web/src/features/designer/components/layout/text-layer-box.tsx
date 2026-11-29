@@ -63,6 +63,8 @@ type DragSession =
       startY: number
       startW: number
       startH: number
+      /** Clone created once Shift+Option is held during this move. */
+      duplicated: boolean
     }
   | {
       kind: "resize"
@@ -89,6 +91,8 @@ type TextLayerBoxProps = {
   getFrameElement: () => HTMLElement | null
   onUpdate: (patch: TextLayerUpdatePatch) => void
   onSelect: () => void
+  /** Shift+Option while dragging: leave a clone at `at` (drag start). */
+  onDuplicateInPlace: (at: { x: number; y: number }) => void
   onRegisterTextarea: (
     layerId: string,
     node: HTMLTextAreaElement | null
@@ -96,6 +100,8 @@ type TextLayerBoxProps = {
   textLayerIdToBeginTyping: string | null
   onTextLayerBeginTypingHandled: () => void
 }
+
+const DUPLICATE_MOVE_THRESHOLD_TRIM_PX = 2
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
@@ -322,6 +328,7 @@ export function TextLayerBox({
   getFrameElement,
   onUpdate,
   onSelect,
+  onDuplicateInPlace,
   onRegisterTextarea,
   textLayerIdToBeginTyping,
   onTextLayerBeginTypingHandled,
@@ -508,6 +515,19 @@ export function TextLayerBox({
       if (session.kind === "move") {
         const dx = px - session.trimStartX
         const dy = py - session.trimStartY
+
+        // Shift+Option (Alt) held during the drag — leave a clone at the start.
+        if (
+          !session.duplicated &&
+          event.shiftKey &&
+          event.altKey &&
+          dx * dx + dy * dy >=
+            DUPLICATE_MOVE_THRESHOLD_TRIM_PX * DUPLICATE_MOVE_THRESHOLD_TRIM_PX
+        ) {
+          onDuplicateInPlace({ x: session.startX, y: session.startY })
+          session.duplicated = true
+        }
+
         let x = clamp(
           session.startX + dx,
           0,
@@ -607,6 +627,7 @@ export function TextLayerBox({
     displayScale,
     endDrag,
     getFrameElement,
+    onDuplicateInPlace,
     onUpdate,
     snapGuideXs,
     snapGuideYs,
@@ -638,6 +659,7 @@ export function TextLayerBox({
       startY: layer.y,
       startW: layer.width,
       startH: boxHeightTrim,
+      duplicated: false,
     }
     const el = event.currentTarget as HTMLElement
     pointerCaptureRef.current = el
@@ -749,6 +771,10 @@ export function TextLayerBox({
           return
         }
         event.stopPropagation()
+        // Hit the box chrome (not textarea): select + drag on first press.
+        if (!isSelected) {
+          startMove(event)
+        }
       }}
       onClick={(event) => {
         const target = event.target as HTMLElement
@@ -819,6 +845,11 @@ export function TextLayerBox({
             el?.select()
             return
           }
+          // Unselected: first press selects + may drag; don't enter edit yet.
+          if (!isSelected) {
+            event.preventDefault()
+            return
+          }
           if (isSelected && !textEditing && event.detail === 1) {
             flushSync(() => {
               setTextEditing(true)
@@ -835,6 +866,10 @@ export function TextLayerBox({
         }}
         onPointerDown={(event) => {
           event.stopPropagation()
+          // First press-and-drag moves without requiring a prior selection click.
+          if (!isSelected) {
+            startMove(event)
+          }
         }}
         onDoubleClick={() => {
           flushSync(() => {
