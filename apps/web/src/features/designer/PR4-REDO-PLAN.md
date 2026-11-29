@@ -7,7 +7,7 @@ PR #4 was closed; ideas are re-landed on `main` in focused branches.
 | Slice | Branch | Scope | Status |
 |-------|--------|--------|--------|
 | 1 | `cursor/canvas-interaction-first-drag-31c5` | First-press move, handle vs move, proportional corners, Shift+Option duplicate-drag, w/h resize fix | Merged ([#10](https://github.com/ydga/ydga.github.io/pull/10)) |
-| 2 | `cursor/canvas-pen-lines-31c5` | Line draw/edit, dashes, pen, polygon close, vertex nudge | PR [#11](https://github.com/ydga/ydga.github.io/pull/11) |
+| 2 | `cursor/canvas-pen-lines-31c5` | Line draw/edit, dashes, pen, polygon close, vertex nudge | Merged ([#11](https://github.com/ydga/ydga.github.io/pull/11)) |
 | 3 | `cursor/canvas-rotation-31c5` | Rotation handles, export | Merged ([#12](https://github.com/ydga/ydga.github.io/pull/12)) |
 | 4 | `cursor/layers-groups-31c5` | Groups, ⌘/Ctrl+G/U, list UX, rename | In progress |
 
@@ -15,6 +15,10 @@ PR #4 was closed; ideas are re-landed on `main` in focused branches.
 
 - Floating sidebar (#1), app shell (#7), frame name focus (#8), export ZIP + page duplicate (#9)
 - Preview guides off by default
+
+## Related
+
+- Image tool redo: `IMAGE-TOOL-REDO-PLAN.md` (ex–[PR #2](https://github.com/ydga/ydga.github.io/pull/2))
 
 ## Reference
 
