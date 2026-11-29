@@ -168,10 +168,10 @@ export function LineShapeLayerBox({
   }
 
   useEffect(() => {
-    const pointIndex = activePointIndex
-    if (pointIndex == null) {
+    if (activePointIndex == null) {
       return
     }
+    const pointIndex: number = activePointIndex
 
     function onKeyDown(event: KeyboardEvent) {
       if (isEditableKeyboardTarget(event.target)) {
