@@ -67,6 +67,8 @@ export type TextLayer = {
    * the previous width:height ratio. Default false.
    */
   maintainBoundsAspect?: boolean
+  /** Rotation in degrees around the box center. Default 0. */
+  rotation?: number
 }
 
 export type TextLayerUpdatePatch = Partial<
@@ -95,6 +97,7 @@ export type TextLayerUpdatePatch = Partial<
     | "textTransform"
     | "clip"
     | "maintainBoundsAspect"
+    | "rotation"
   >
 >
 
@@ -129,6 +132,8 @@ export type ShapeLayer = {
   opacity?: number
   /** When false, layer is hidden on canvas and export. Default true. */
   visible?: boolean
+  /** Rotation in degrees around the box center. Default 0. */
+  rotation?: number
 }
 
 export type ShapeLayerUpdatePatch = Partial<
@@ -147,6 +152,7 @@ export type ShapeLayerUpdatePatch = Partial<
     | "strokeGap"
     | "opacity"
     | "visible"
+    | "rotation"
   >
 >
 
