@@ -1,11 +1,8 @@
 import { useCallback, useRef, useState } from "react"
 
 import {
-<<<<<<< HEAD
-  duplicateLayersForFrame,
-=======
   duplicateLayerInPlace as duplicateLayerInPlaceModel,
->>>>>>> 95bc036 (Add Shift+Option drag-to-duplicate for canvas elements.)
+  duplicateLayersForFrame,
   getLayersForFrame,
   removeLayersForFrame,
   reorderFrameLayers,
