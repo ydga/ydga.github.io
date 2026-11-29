@@ -157,6 +157,44 @@ export function getLayersForFrame(layers: Layer[], frameId: string) {
   return layers.filter((layer) => layer.frameId === frameId)
 }
 
+/** Deep-clone all layers on `sourceFrameId` onto `targetFrameId` (new layer ids). */
+export function duplicateLayersForFrame(
+  layers: Layer[],
+  sourceFrameId: string,
+  targetFrameId: string
+): { layers: Layer[]; shapeClones: Array<{ fromId: string; toId: string }> } {
+  const sourceLayers = getLayersForFrame(layers, sourceFrameId)
+  if (sourceLayers.length === 0) {
+    return { layers, shapeClones: [] }
+  }
+
+  const clones = sourceLayers.map((layer) => ({
+    ...structuredClone(layer),
+    id: crypto.randomUUID(),
+    frameId: targetFrameId,
+  }))
+
+  const shapeClones = sourceLayers.flatMap((layer, index) => {
+    if (layer.kind !== "shape") {
+      return []
+    }
+    const clone = clones[index]!
+    return [{ fromId: layer.id, toId: clone.id }]
+  })
+
+  let insertAt = layers.length
+  for (let i = layers.length - 1; i >= 0; i -= 1) {
+    if (layers[i]!.frameId === sourceFrameId) {
+      insertAt = i + 1
+      break
+    }
+  }
+
+  const next = [...layers]
+  next.splice(insertAt, 0, ...clones)
+  return { layers: next, shapeClones }
+}
+
 export function removeLayersForFrame(layers: Layer[], frameId: string) {
   return layers.filter((layer) => layer.frameId !== frameId)
 }

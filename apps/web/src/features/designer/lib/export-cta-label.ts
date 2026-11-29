@@ -22,13 +22,13 @@ export function getExportCtaLabel(
 
   const allScreen = targets.every((target) => isScreenDocument(target.settings))
   if (allScreen) {
-    return `Export ${targets.length} images`
+    return `Export ${targets.length} images (ZIP)`
   }
 
   const allPrint = targets.every((target) => isPrintDocument(target.settings))
   if (allPrint) {
-    return `Export ${targets.length} PDFs`
+    return `Export ${targets.length} PDFs (ZIP)`
   }
 
-  return `Export ${targets.length} files`
+  return `Export ${targets.length} files (ZIP)`
 }

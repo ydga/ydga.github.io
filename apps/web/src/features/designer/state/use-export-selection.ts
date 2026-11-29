@@ -90,6 +90,19 @@ function applySyncTemplates(
   return next
 }
 
+function mergeEntriesForFrames(
+  current: Record<string, PageExportEntry>,
+  frames: DesignerFrame[]
+) {
+  const next: Record<string, PageExportEntry> = {}
+
+  for (const frame of frames) {
+    next[frame.id] = current[frame.id] ?? createEntry(frame, true)
+  }
+
+  return next
+}
+
 export function useExportSelection(frames: DesignerFrame[]) {
   const [entries, setEntries] = useState<Record<string, PageExportEntry>>(() =>
     Object.fromEntries(
@@ -99,21 +112,20 @@ export function useExportSelection(frames: DesignerFrame[]) {
 
   const [syncSettings, setSyncSettings] = useState(false)
 
-  const frameIdsKey = frames.map((frame) => frame.id).join("|")
-  const [trackedFrameIdsKey, setTrackedFrameIdsKey] = useState(frameIdsKey)
+  const resolvedEntries = useMemo(
+    () => mergeEntriesForFrames(entries, frames),
+    [entries, frames]
+  )
 
-  if (frameIdsKey !== trackedFrameIdsKey) {
-    setTrackedFrameIdsKey(frameIdsKey)
-    setEntries((current) => {
-      const next: Record<string, PageExportEntry> = {}
+  const orderedEntries = useMemo(
+    () => frames.map((frame) => resolvedEntries[frame.id]!),
+    [frames, resolvedEntries]
+  )
 
-      for (const frame of frames) {
-        next[frame.id] = current[frame.id] ?? createEntry(frame, true)
-      }
-
-      return next
-    })
-  }
+  const selectedEntries = useMemo(
+    () => orderedEntries.filter((entry) => entry.selected),
+    [orderedEntries]
+  )
 
   const setSelected = useCallback((frameId: string, selected: boolean) => {
     setEntries((current) => {
@@ -195,48 +207,27 @@ export function useExportSelection(frames: DesignerFrame[]) {
     setEntries((current) => {
       const next: Record<string, PageExportEntry> = { ...current }
 
-      for (const id of Object.keys(next)) {
-        const row = next[id]
-        if (!row) {
-          continue
-        }
-
-        next[id] = { ...row, selected: true }
+      for (const frame of frames) {
+        const row = next[frame.id] ?? createEntry(frame, true)
+        next[frame.id] = { ...row, selected: true }
       }
 
       return next
     })
-  }, [])
+  }, [frames])
 
   const clearSelection = useCallback(() => {
     setEntries((current) => {
       const next: Record<string, PageExportEntry> = { ...current }
 
-      for (const id of Object.keys(next)) {
-        const row = next[id]
-        if (!row) {
-          continue
-        }
-
-        next[id] = { ...row, selected: false }
+      for (const frame of frames) {
+        const row = next[frame.id] ?? createEntry(frame, true)
+        next[frame.id] = { ...row, selected: false }
       }
 
       return next
     })
-  }, [])
-
-  const orderedEntries = useMemo(
-    () =>
-      frames
-        .map((frame) => entries[frame.id])
-        .filter((entry): entry is PageExportEntry => entry != null),
-    [frames, entries]
-  )
-
-  const selectedEntries = useMemo(
-    () => orderedEntries.filter((entry) => entry.selected),
-    [orderedEntries]
-  )
+  }, [frames])
 
   return {
     orderedEntries,
