@@ -157,23 +157,16 @@ export function LineShapeLayerBox({
   const clipId = `polygon-fill-clip-${layer.id}`
   const svgPoints = pointsToSvg(relativePoints, displayScale)
 
-  useEffect(() => {
-    if (!isSelected) {
-      setSelectedPointIndex(null)
-    }
-  }, [isSelected])
+  const activePointIndex =
+    isSelected &&
+    selectedPointIndex != null &&
+    selectedPointIndex >= 0 &&
+    selectedPointIndex < relativePoints.length
+      ? selectedPointIndex
+      : null
 
   useEffect(() => {
-    if (
-      selectedPointIndex != null &&
-      selectedPointIndex >= relativePoints.length
-    ) {
-      setSelectedPointIndex(null)
-    }
-  }, [relativePoints.length, selectedPointIndex])
-
-  useEffect(() => {
-    if (!isSelected || selectedPointIndex == null) {
+    if (activePointIndex == null) {
       return
     }
 
@@ -206,11 +199,11 @@ export function LineShapeLayerBox({
       if (event.key === "ArrowDown") dy = step
 
       const abs = toAbsoluteLinePoints(layer)
-      const current = abs[selectedPointIndex!]
+      const current = abs[activePointIndex]
       if (!current) {
         return
       }
-      abs[selectedPointIndex!] = clampPointToTrim(
+      abs[activePointIndex] = clampPointToTrim(
         { x: current.x + dx, y: current.y + dy },
         trimWidthPx,
         trimHeightPx
@@ -223,10 +216,9 @@ export function LineShapeLayerBox({
       window.removeEventListener("keydown", onKeyDown, true)
     }
   }, [
-    isSelected,
+    activePointIndex,
     layer,
     onUpdate,
-    selectedPointIndex,
     trimHeightPx,
     trimWidthPx,
   ])
@@ -501,7 +493,7 @@ export function LineShapeLayerBox({
 
       {isSelected
         ? relativePoints.map((point, index) => {
-            const isNodeSelected = selectedPointIndex === index
+            const isNodeSelected = activePointIndex === index
             return (
               <button
                 key={`${index}-${point.x}-${point.y}`}

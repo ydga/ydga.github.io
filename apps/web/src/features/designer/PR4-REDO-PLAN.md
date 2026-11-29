@@ -6,8 +6,8 @@ PR #4 was closed; ideas are re-landed on `main` in focused branches.
 
 | Slice | Branch | Scope | Status |
 |-------|--------|--------|--------|
-| 1 | `cursor/canvas-interaction-first-drag-31c5` | First-press move, handle vs move, proportional corners, Shift+Option duplicate-drag, w/h resize fix | In progress |
-| 2 | TBD `cursor/canvas-pen-lines-31c5` | Line draw/edit, dashes, pen, polygon close, vertex nudge | Planned |
+| 1 | `cursor/canvas-interaction-first-drag-31c5` | First-press move, handle vs move, proportional corners, Shift+Option duplicate-drag, w/h resize fix | PR [#10](https://github.com/ydga/ydga.github.io/pull/10) |
+| 2 | `cursor/canvas-pen-lines-31c5` | Line draw/edit, dashes, pen, polygon close, vertex nudge | In progress |
 | 3 | TBD `cursor/canvas-rotation-31c5` | Rotation handles, export | Planned |
 | 4 | TBD `cursor/layers-groups-31c5` | Groups, ⌘/Ctrl+G/U, list UX | Planned |
 
