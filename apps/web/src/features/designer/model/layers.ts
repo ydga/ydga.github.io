@@ -6,7 +6,13 @@ import type { BackgroundSettings } from "@/features/designer/model/types"
 /** How {@link TextLayer.letterSpacing} is stored: trim-space `px` or `em` (relative to font size). */
 export type TextLayerLetterSpacingUnit = "px" | "em"
 
-export type ShapeType = "circle" | "square" | "triangle" | "line"
+export type ShapeType =
+  | "circle"
+  | "square"
+  | "triangle"
+  | "line"
+  | "pen"
+  | "polygon"
 
 export type TextLayer = {
   id: string
@@ -105,12 +111,23 @@ export type ShapeLayer = {
   y: number
   width: number
   height: number
+  /**
+   * Polyline vertices relative to {@link x}/{@link y}. Used by lines (≥2 points).
+   * Legacy lines without `points` render as the box diagonal (0,0)→(width,height).
+   */
+  points?: Array<{ x: number; y: number }>
   /** Fill for closed shapes; solid, gradient, image, or transparent. Ignored for lines. */
   fill?: BackgroundSettings | string
   /** Stroke color; primary color for lines. */
   stroke?: string
   /** Stroke width in trim-space pixels. */
   strokeWidth?: number
+  /** Solid vs dashed stroke. Defaults to solid. */
+  strokeDashStyle?: "solid" | "dashed"
+  /** Dash segment length in trim-space px (when dashed). */
+  strokeDash?: number
+  /** Gap between dashes in trim-space px (when dashed). */
+  strokeGap?: number
   /** Layer opacity 0–100 (default 100 = fully opaque). */
   opacity?: number
   /** When false, layer is hidden on canvas and export. Default true. */
@@ -126,9 +143,13 @@ export type ShapeLayerUpdatePatch = Partial<
     | "y"
     | "width"
     | "height"
+    | "points"
     | "fill"
     | "stroke"
     | "strokeWidth"
+    | "strokeDashStyle"
+    | "strokeDash"
+    | "strokeGap"
     | "opacity"
     | "visible"
     | "rotation"
@@ -255,11 +276,13 @@ export function cloneLayer(layer: Layer, newId: string): Layer {
     return { ...layer, id: newId }
   }
 
+  const points = layer.points?.map((p) => ({ ...p }))
   const fill = layer.fill
   if (fill && typeof fill === "object") {
     return {
       ...layer,
       id: newId,
+      points,
       fill: {
         ...fill,
         gradientStops: fill.gradientStops.map((stop) => ({ ...stop })),
@@ -267,7 +290,7 @@ export function cloneLayer(layer: Layer, newId: string): Layer {
     }
   }
 
-  return { ...layer, id: newId }
+  return { ...layer, id: newId, points }
 }
 
 /**

@@ -3,7 +3,9 @@ import {
   Circle,
   Eye,
   EyeOff,
+  Hexagon,
   Minus,
+  PenTool,
   Square,
   Trash2,
   Triangle,
@@ -47,6 +49,10 @@ function layerIcon(layer: Layer): LucideIcon {
       return Triangle
     case "line":
       return Minus
+    case "pen":
+      return PenTool
+    case "polygon":
+      return Hexagon
     case "square":
     default:
       return Square

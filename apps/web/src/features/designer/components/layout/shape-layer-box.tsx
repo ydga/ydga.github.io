@@ -4,6 +4,7 @@ import type {
   ShapeLayer,
   ShapeLayerUpdatePatch,
 } from "@/features/designer/model/layers"
+import { resolveLinePoints } from "@/features/designer/model/line-geometry"
 import { backgroundSettingsToStyle } from "@/features/designer/lib/background-style"
 import {
   angleFromCenterDegrees,
@@ -16,8 +17,10 @@ import {
   resolveShapeLayerFillBackground,
   resolveShapeLayerOpacity,
   resolveShapeLayerStroke,
+  resolveShapeLayerStrokeDasharray,
   resolveShapeLayerStrokeWidth,
 } from "@/features/designer/model/shape-layer-style"
+import { LineShapeLayerBox } from "@/features/designer/components/layout/line-shape-layer-box"
 import { cn } from "@workspace/ui/lib/utils"
 
 const MIN_W_TRIM = 8
@@ -255,6 +258,16 @@ function ShapeFillBackground({
           {layer.shapeType === "triangle" ? (
             <polygon points={`${width / 2},0 ${width},${height} 0,${height}`} />
           ) : null}
+          {layer.shapeType === "polygon" ? (
+            <polygon
+              points={resolveLinePoints(layer)
+                .map(
+                  (p) =>
+                    `${(p.x / Math.max(1, layer.width)) * width},${(p.y / Math.max(1, layer.height)) * height}`
+                )
+                .join(" ")}
+            />
+          ) : null}
         </clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`} opacity={opacity}>
@@ -284,8 +297,10 @@ function ShapePreview({
   const stroke = resolveShapeLayerStroke(layer)
   const strokeWidth = resolveShapeLayerStrokeWidth(layer)
   const opacity = resolveShapeLayerOpacity(layer)
+  const dasharray = resolveShapeLayerStrokeDasharray(layer)
 
   const sw = strokeWidth
+  const strokeDasharray = dasharray ? dasharray.join(" ") : undefined
 
   switch (layer.shapeType) {
     case "square":
@@ -305,6 +320,7 @@ function ShapePreview({
             fill="none"
             stroke={stroke !== "transparent" ? stroke : undefined}
             strokeWidth={stroke !== "transparent" ? sw : 0}
+            strokeDasharray={strokeDasharray}
           />
         </>
       )
@@ -325,6 +341,7 @@ function ShapePreview({
             fill="none"
             stroke={stroke !== "transparent" ? stroke : undefined}
             strokeWidth={stroke !== "transparent" ? sw : 0}
+            strokeDasharray={strokeDasharray}
           />
         </>
       )
@@ -343,22 +360,54 @@ function ShapePreview({
             stroke={stroke !== "transparent" ? stroke : undefined}
             strokeWidth={stroke !== "transparent" ? sw : 0}
             strokeLinejoin="round"
+            strokeDasharray={strokeDasharray}
           />
         </>
       )
     case "line":
+    case "pen": {
+      const pts = resolveLinePoints(layer)
+      const svgPoints = pts.map((p) => `${p.x},${p.y}`).join(" ")
       return (
-        <line
-          x1={0}
-          y1={0}
-          x2={width}
-          y2={height}
+        <polyline
+          points={svgPoints}
+          fill="none"
           stroke={stroke}
           strokeWidth={sw}
           strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={strokeDasharray}
           opacity={opacity}
         />
       )
+    }
+    case "polygon": {
+      const pts = resolveLinePoints(layer)
+      const scaleX = width / Math.max(1, layer.width)
+      const scaleY = height / Math.max(1, layer.height)
+      const svgPoints = pts
+        .map((p) => `${p.x * scaleX},${p.y * scaleY}`)
+        .join(" ")
+      return (
+        <>
+          <ShapeFillBackground
+            layer={layer}
+            width={width}
+            height={height}
+            opacity={opacity}
+          />
+          <polygon
+            points={svgPoints}
+            fill="none"
+            stroke={stroke !== "transparent" ? stroke : undefined}
+            strokeWidth={stroke !== "transparent" ? sw : 0}
+            strokeLinejoin="round"
+            strokeDasharray={strokeDasharray}
+            opacity={opacity}
+          />
+        </>
+      )
+    }
   }
 }
 
@@ -436,7 +485,18 @@ const ROTATE_HANDLES: Array<{
   },
 ]
 
-export function ShapeLayerBox({
+export function ShapeLayerBox(props: ShapeLayerBoxProps) {
+  if (
+    props.layer.shapeType === "line" ||
+    props.layer.shapeType === "pen" ||
+    props.layer.shapeType === "polygon"
+  ) {
+    return <LineShapeLayerBox {...props} />
+  }
+  return <ClosedShapeLayerBox {...props} />
+}
+
+function ClosedShapeLayerBox({
   layer,
   displayScale,
   trimWidthPx,
@@ -719,7 +779,7 @@ export function ShapeLayerBox({
               data-designer-shape-handle
               aria-label={`Resize ${layer.name}`}
               className={cn(
-                "absolute z-20 size-2.5 rounded-sm border border-[#7c3aed] bg-white touch-none",
+                "absolute z-20 size-2 rounded-[1px] border border-[#7c3aed] bg-white touch-none",
                 className
               )}
               style={{ cursor, margin: `calc(-1 * (${HANDLE_STICK_OUT}))` }}
