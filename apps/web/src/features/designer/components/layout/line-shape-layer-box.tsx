@@ -166,7 +166,8 @@ export function LineShapeLayerBox({
       : null
 
   useEffect(() => {
-    if (activePointIndex == null) {
+    const pointIndex = activePointIndex
+    if (pointIndex == null) {
       return
     }
 
@@ -199,11 +200,11 @@ export function LineShapeLayerBox({
       if (event.key === "ArrowDown") dy = step
 
       const abs = toAbsoluteLinePoints(layer)
-      const current = abs[activePointIndex]
+      const current = abs[pointIndex]
       if (!current) {
         return
       }
-      abs[activePointIndex] = clampPointToTrim(
+      abs[pointIndex] = clampPointToTrim(
         { x: current.x + dx, y: current.y + dy },
         trimWidthPx,
         trimHeightPx
