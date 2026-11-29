@@ -149,12 +149,12 @@ export function useDesignerUi() {
     selectToolbarTool("pointer")
   }, [selectToolbarTool])
 
-  const selectPageAndOpen = useCallback((pageId: string = DEFAULT_FRAME_ID) => {
-    setFrameEngagedId(pageId)
-    setSelection({ kind: "page", pageId })
-    setPanelMode("document")
-    setPanelOpen(true)
-  }, [])
+  const selectPageAndOpen = useCallback(
+    (pageId: string = DEFAULT_FRAME_ID) => {
+      selectToolbarTool("document", pageId)
+    },
+    [selectToolbarTool]
+  )
 
   /** Switches panel mode and opens the panel. Pinning is only via `togglePanelPin` (sidebar control). */
   const togglePanelView = useCallback((view: PanelMode) => {
@@ -205,7 +205,8 @@ export function useDesignerUi() {
 
   const isPanelVisible = panelPinned
     ? panelOpen
-    : selection.kind === "element"
+    : selection.kind === "element" ||
+      (toolbarTool === "document" && selection.kind === "page")
 
   const zoomFit = useCallback(() => {
     setZoomMode("fit")
