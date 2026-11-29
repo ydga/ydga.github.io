@@ -114,7 +114,10 @@ export function MainStage({
         onFitScaleChange={ui.setFitScale}
         onZoomScaleChange={ui.setZoomScale}
         onSelectFrame={handleCanvasPageSelect}
-        onDeselectFrameElement={(frameId) => ui.selectPage(frameId)}
+        onDeselectFrameElement={(frameId) => {
+          ui.selectPage(frameId)
+          ui.selectPointerTool()
+        }}
         dispatch={frames.dispatch}
         toolbarChromeRef={toolbarChromeRef}
         bottomChromeRef={bottomChromeRef}
