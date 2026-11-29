@@ -163,8 +163,10 @@ export function useDesignerUi() {
   const floatingPanelShowsForToolbar =
     panelOpen &&
     (toolbarTool === "export" ||
-      toolbarTool === "layers" ||
-      toolbarTool === "document")
+      toolbarTool === "document" ||
+      (toolbarTool === "pointer" &&
+        selection.kind === "page" &&
+        panelMode === "layers"))
 
   const isPanelVisible = panelPinned
     ? panelOpen

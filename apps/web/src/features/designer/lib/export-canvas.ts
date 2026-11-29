@@ -1,3 +1,4 @@
+import { zipSync } from "fflate"
 import { jsPDF } from "jspdf"
 
 import { drawExportGuides } from "@/features/designer/lib/draw-export-guides"
@@ -130,66 +131,119 @@ export async function downloadExport(
   ])
 }
 
-function waitForNextDownload(jobIndex: number) {
-  const ms = 350 + jobIndex * 450
-  return new Promise<void>((resolve) => {
-    window.setTimeout(resolve, ms)
-  })
+type ExportFilePayload = {
+  filename: string
+  data: Uint8Array
+}
+
+async function buildExportFilePayload(
+  job: ExportJob,
+  jobIndex: number,
+  jobCount: number
+): Promise<ExportFilePayload> {
+  const settings = mergeExportOverrides(job.settings, job.overrides)
+  const exportCanvas = await renderExportCanvas(
+    settings,
+    job.sourceCanvas,
+    job.layers
+  )
+  const exportDimensions = getExportDimensions(settings)
+  const baseName = buildExportBasename(
+    job.pageName,
+    jobIndex,
+    jobCount,
+    job.frameId
+  )
+  const sizeLabel = `${exportDimensions.exportWidthPx}x${exportDimensions.exportHeightPx}`
+
+  if (isScreenDocument(settings)) {
+    const format = settings.export.screenFormat
+    const mimeType = format === "jpg" ? "image/jpeg" : "image/png"
+    const dataUrl =
+      format === "jpg"
+        ? exportCanvas.toDataURL(mimeType, JPEG_QUALITY)
+        : exportCanvas.toDataURL(mimeType)
+
+    const blob = await fetch(dataUrl).then((response) => response.blob())
+
+    return {
+      filename: `${baseName}-${sizeLabel}.${format}`,
+      data: new Uint8Array(await blob.arrayBuffer()),
+    }
+  }
+
+  if (isPrintDocument(settings)) {
+    const pngData = exportCanvas.toDataURL("image/png")
+    const widthMm = (exportDimensions.exportWidthPx / settings.dpi) * 25.4
+    const heightMm = (exportDimensions.exportHeightPx / settings.dpi) * 25.4
+    const orientation = widthMm >= heightMm ? "landscape" : "portrait"
+
+    const pdf = new jsPDF({
+      orientation,
+      unit: "mm",
+      format: [widthMm, heightMm],
+    })
+
+    pdf.addImage(pngData, "PNG", 0, 0, widthMm, heightMm, undefined, "FAST")
+    const blob = pdf.output("blob")
+
+    return {
+      filename: `${baseName}-${sizeLabel}.pdf`,
+      data: new Uint8Array(await blob.arrayBuffer()),
+    }
+  }
+
+  throw new Error("Unsupported export document type")
+}
+
+function uniqueZipName(
+  zipFiles: Record<string, Uint8Array>,
+  filename: string
+) {
+  if (!zipFiles[filename]) {
+    return filename
+  }
+
+  const dot = filename.lastIndexOf(".")
+  const stem = dot === -1 ? filename : filename.slice(0, dot)
+  const ext = dot === -1 ? "" : filename.slice(dot)
+
+  let counter = 2
+  let candidate = `${stem}-${counter}${ext}`
+  while (zipFiles[candidate]) {
+    counter += 1
+    candidate = `${stem}-${counter}${ext}`
+  }
+
+  return candidate
 }
 
 export async function downloadExports(jobs: ExportJob[]) {
   const jobCount = jobs.length
-
-  for (let index = 0; index < jobs.length; index += 1) {
-    const job = jobs[index]
-    if (index > 0) {
-      await waitForNextDownload(index)
-    }
-
-    const settings = mergeExportOverrides(job.settings, job.overrides)
-    const exportCanvas = await renderExportCanvas(
-      settings,
-      job.sourceCanvas,
-      job.layers
-    )
-    const exportDimensions = getExportDimensions(settings)
-    const baseName = buildExportBasename(
-      job.pageName,
-      index,
-      jobCount,
-      job.frameId
-    )
-    const sizeLabel = `${exportDimensions.exportWidthPx}x${exportDimensions.exportHeightPx}`
-
-    if (isScreenDocument(settings)) {
-      const format = settings.export.screenFormat
-      const mimeType = format === "jpg" ? "image/jpeg" : "image/png"
-      const dataUrl =
-        format === "jpg"
-          ? exportCanvas.toDataURL(mimeType, JPEG_QUALITY)
-          : exportCanvas.toDataURL(mimeType)
-
-      await triggerDownload(dataUrl, `${baseName}-${sizeLabel}.${format}`)
-      continue
-    }
-
-    if (isPrintDocument(settings)) {
-      const pngData = exportCanvas.toDataURL("image/png")
-      const widthMm = (exportDimensions.exportWidthPx / settings.dpi) * 25.4
-      const heightMm = (exportDimensions.exportHeightPx / settings.dpi) * 25.4
-      const orientation = widthMm >= heightMm ? "landscape" : "portrait"
-
-      const pdf = new jsPDF({
-        orientation,
-        unit: "mm",
-        format: [widthMm, heightMm],
-      })
-
-      pdf.addImage(pngData, "PNG", 0, 0, widthMm, heightMm, undefined, "FAST")
-      const blob = pdf.output("blob")
-      await triggerDownloadFromBlob(blob, `${baseName}-${sizeLabel}.pdf`)
-    }
+  if (jobCount === 0) {
+    return
   }
+
+  if (jobCount === 1) {
+    const file = await buildExportFilePayload(jobs[0]!, 0, 1)
+    await triggerDownloadFromBlob(new Blob([file.data as BlobPart]), file.filename)
+    return
+  }
+
+  const zipFiles: Record<string, Uint8Array> = {}
+
+  for (let index = 0; index < jobCount; index += 1) {
+    const file = await buildExportFilePayload(jobs[index]!, index, jobCount)
+    const zipName = uniqueZipName(zipFiles, file.filename)
+    zipFiles[zipName] = file.data
+  }
+
+  const zipped = zipSync(zipFiles)
+  const zipBase = sanitizeFilename(jobs[0]!.pageName)
+  await triggerDownloadFromBlob(
+    new Blob([zipped as BlobPart], { type: "application/zip" }),
+    `${zipBase}-${jobCount}-pages.zip`
+  )
 }
 
 async function triggerDownload(href: string, filename: string) {
