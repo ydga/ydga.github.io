@@ -1,0 +1,21 @@
+# PR #4 redo plan (reference: `cursor/element-drag-on-first-press-3ea8`)
+
+PR #4 was closed; ideas are re-landed on `main` in focused branches.
+
+## Slices
+
+| Slice | Branch | Scope | Status |
+|-------|--------|--------|--------|
+| 1 | `cursor/canvas-interaction-first-drag-31c5` | First-press move, handle vs move, proportional corners, Shift+Option duplicate-drag, w/h resize fix | In progress |
+| 2 | TBD `cursor/canvas-pen-lines-31c5` | Line draw/edit, dashes, pen, polygon close, vertex nudge | Planned |
+| 3 | TBD `cursor/canvas-rotation-31c5` | Rotation handles, export | Planned |
+| 4 | TBD `cursor/layers-groups-31c5` | Groups, ⌘/Ctrl+G/U, list UX | Planned |
+
+## Already on `main` (do not reintroduce from old PR)
+
+- Floating sidebar (#1), app shell (#7), frame name focus (#8), export ZIP + page duplicate (#9)
+- Preview guides off by default
+
+## Reference
+
+Old branch tip: `5f0399d` — full diff vs merge-base when implementing a slice.
