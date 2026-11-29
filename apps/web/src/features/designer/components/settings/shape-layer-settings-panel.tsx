@@ -19,6 +19,7 @@ import {
   panelSectionClassName,
   settingsControlHeightClassName,
   settingsControlLineHeightClassName,
+  settingsControlSizeClasses,
   settingsInlineLabelAddonClassName,
   settingsInlineLabelClassName,
   settingsInputGroupClasses,
@@ -227,8 +228,11 @@ function StrokeDashMeasureField({
     step: 1,
   })
 
+  const sizeClasses = settingsControlSizeClasses("sm")
+
   return (
     <InputGroup
+      size="sm"
       className={cn(
         settingsInputGroupClasses(
           cn(
@@ -242,14 +246,17 @@ function StrokeDashMeasureField({
     >
       <InputGroupAddon
         align="inline-start"
-        className={cn(settingsInlineLabelAddonClassName, "cursor-ew-resize")}
+        className={cn(
+          sizeClasses.height,
+          "min-w-9 shrink-0 px-1.5 cursor-ew-resize"
+        )}
       >
         <Tooltip>
           <TooltipTrigger asChild>
             <span
               className={cn(
-                settingsInlineLabelClassName,
-                "cursor-ew-resize select-none"
+                sizeClasses.text,
+                "inline-flex items-center justify-center cursor-ew-resize select-none"
               )}
             >
               {label}
