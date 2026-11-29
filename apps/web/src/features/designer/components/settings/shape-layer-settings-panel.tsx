@@ -149,14 +149,14 @@ type StrokeWidthFieldProps = {
 
 function StrokeWidthField({ value, onChange }: StrokeWidthFieldProps) {
   const onStrokeWidthScrub = useCallback(
-    (next: number) => onChange(Math.min(48, Math.max(1, Math.round(next)))),
+    (next: number) => onChange(Math.min(48, Math.max(0, Math.round(next)))),
     [onChange]
   )
 
   const { isScrubbing, scrubHandlers } = useScrubNumber({
     value,
     onChange: onStrokeWidthScrub,
-    min: 1,
+    min: 0,
     max: 48,
     step: 1,
   })
@@ -175,7 +175,7 @@ function StrokeWidthField({ value, onChange }: StrokeWidthFieldProps) {
       <InputGroupInput
         type="number"
         aria-label="Stroke width"
-        min={1}
+        min={0}
         max={48}
         step={1}
         value={value}
@@ -189,7 +189,7 @@ function StrokeWidthField({ value, onChange }: StrokeWidthFieldProps) {
         onChange={(event) => {
           const parsed = Number.parseFloat(event.target.value)
           if (!Number.isNaN(parsed)) {
-            onChange(Math.min(48, Math.max(1, Math.round(parsed))))
+            onChange(Math.min(48, Math.max(0, Math.round(parsed))))
           }
         }}
       />
