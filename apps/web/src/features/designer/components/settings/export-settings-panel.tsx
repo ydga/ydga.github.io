@@ -73,6 +73,7 @@ export function ExportSettingsPanel({
 
     await downloadExports(
       exportTargets.map((target) => ({
+        frameId: target.frameId,
         pageName: target.pageName,
         settings: frameById.get(target.frameId)!.settings,
         overrides: target.overrides,

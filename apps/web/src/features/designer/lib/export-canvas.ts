@@ -19,6 +19,7 @@ import type { CanvasSettings } from "@/features/designer/model/types"
 const JPEG_QUALITY = 0.92
 
 export type ExportJob = {
+  frameId: string
   pageName: string
   settings: CanvasSettings
   overrides: PageExportOverrides
@@ -92,13 +93,19 @@ function sanitizeFilename(name: string) {
   return trimmed.replace(/[^\w\- ]+/g, "").replace(/\s+/g, "-")
 }
 
-function buildExportBasename(pageName: string, jobIndex: number, jobCount: number) {
+function buildExportBasename(
+  pageName: string,
+  jobIndex: number,
+  jobCount: number,
+  frameId: string
+) {
   const base = sanitizeFilename(pageName)
   if (jobCount <= 1) {
     return base
   }
 
-  return `${base}-page-${jobIndex + 1}`
+  const suffix = `${jobIndex + 1}-${frameId.slice(0, 8)}`
+  return `${base}-page-${suffix}`
 }
 
 export async function downloadExport(
@@ -109,6 +116,7 @@ export async function downloadExport(
 ) {
   await downloadExports([
     {
+      frameId: "export",
       pageName,
       settings,
       overrides: {
@@ -122,7 +130,8 @@ export async function downloadExport(
   ])
 }
 
-function waitForNextDownload(ms = 400) {
+function waitForNextDownload(jobIndex: number) {
+  const ms = 350 + jobIndex * 450
   return new Promise<void>((resolve) => {
     window.setTimeout(resolve, ms)
   })
@@ -134,7 +143,7 @@ export async function downloadExports(jobs: ExportJob[]) {
   for (let index = 0; index < jobs.length; index += 1) {
     const job = jobs[index]
     if (index > 0) {
-      await waitForNextDownload()
+      await waitForNextDownload(index)
     }
 
     const settings = mergeExportOverrides(job.settings, job.overrides)
@@ -144,7 +153,12 @@ export async function downloadExports(jobs: ExportJob[]) {
       job.layers
     )
     const exportDimensions = getExportDimensions(settings)
-    const baseName = buildExportBasename(job.pageName, index, jobCount)
+    const baseName = buildExportBasename(
+      job.pageName,
+      index,
+      jobCount,
+      job.frameId
+    )
     const sizeLabel = `${exportDimensions.exportWidthPx}x${exportDimensions.exportHeightPx}`
 
     if (isScreenDocument(settings)) {
@@ -155,7 +169,7 @@ export async function downloadExports(jobs: ExportJob[]) {
           ? exportCanvas.toDataURL(mimeType, JPEG_QUALITY)
           : exportCanvas.toDataURL(mimeType)
 
-      triggerDownload(dataUrl, `${baseName}-${sizeLabel}.${format}`)
+      await triggerDownload(dataUrl, `${baseName}-${sizeLabel}.${format}`)
       continue
     }
 
@@ -172,17 +186,32 @@ export async function downloadExports(jobs: ExportJob[]) {
       })
 
       pdf.addImage(pngData, "PNG", 0, 0, widthMm, heightMm, undefined, "FAST")
-      pdf.save(`${baseName}-${sizeLabel}.pdf`)
+      const blob = pdf.output("blob")
+      await triggerDownloadFromBlob(blob, `${baseName}-${sizeLabel}.pdf`)
     }
   }
 }
 
-function triggerDownload(href: string, filename: string) {
+async function triggerDownload(href: string, filename: string) {
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve())
+  })
+
   const link = document.createElement("a")
   link.download = filename
   link.href = href
   link.rel = "noopener"
+  link.style.display = "none"
   document.body.appendChild(link)
   link.click()
   link.remove()
+}
+
+async function triggerDownloadFromBlob(blob: Blob, filename: string) {
+  const href = URL.createObjectURL(blob)
+  try {
+    await triggerDownload(href, filename)
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(href), 2_000)
+  }
 }

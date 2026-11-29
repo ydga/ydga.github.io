@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react"
 
 import {
+  duplicateLayersForFrame,
   getLayersForFrame,
   removeLayersForFrame,
   reorderFrameLayers,
@@ -241,6 +242,28 @@ export function useDesignerLayers() {
     [layers]
   )
 
+  const duplicateLayersToFrame = useCallback(
+    (sourceFrameId: string, targetFrameId: string) => {
+      setLayers((current) => {
+        const { layers: next, shapeClones } = duplicateLayersForFrame(
+          current,
+          sourceFrameId,
+          targetFrameId
+        )
+
+        for (const { fromId, toId } of shapeClones) {
+          const url = shapeFillImageUrlRefs.current.get(fromId)
+          if (url) {
+            shapeFillImageUrlRefs.current.set(toId, url)
+          }
+        }
+
+        return next
+      })
+    },
+    []
+  )
+
   return {
     layers,
     addTextLayer,
@@ -252,6 +275,7 @@ export function useDesignerLayers() {
     removeLayer,
     setShapeFillImage,
     getFrameLayers,
+    duplicateLayersToFrame,
   }
 }
 

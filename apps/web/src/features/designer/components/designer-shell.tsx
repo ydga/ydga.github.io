@@ -246,7 +246,9 @@ export function DesignerShell() {
             return frameId
           }}
           onDuplicateFrame={() => {
-            const frameId = frames.duplicateFrame(frames.activeFrameId)
+            const sourceFrameId = frames.activeFrameId
+            const frameId = frames.duplicateFrame(sourceFrameId)
+            layers.duplicateLayersToFrame(sourceFrameId, frameId)
             ui.selectPage(frameId)
           }}
           onRemoveFrame={(frameId) => {
