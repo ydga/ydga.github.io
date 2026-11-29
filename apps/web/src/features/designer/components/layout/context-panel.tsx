@@ -33,7 +33,7 @@ import {
   PanelHeader,
   PanelScrollArea,
 } from "@workspace/ui/components/app-shell"
-import { PanelIconTileButton } from "@workspace/ui/components/settings/panel-icon-tile-button"
+import { PanelIconTileToggle } from "@workspace/ui/components/settings/panel-icon-tile-toggle"
 import { panelIconClassName } from "@workspace/ui/components/settings/settings-field-styles"
 
 type ContextPanelProps = {
@@ -130,18 +130,14 @@ export function ContextPanel({
       <PanelHeader
         title={title}
         actions={
-          <PanelIconTileButton
+          <PanelIconTileToggle
             type="button"
             aria-label={ui.panelPinned ? "Unpin sidebar" : "Pin sidebar"}
-            aria-pressed={ui.panelPinned}
-            onClick={() => ui.togglePanelPin()}
+            pressed={ui.panelPinned}
+            onPressedChange={() => ui.togglePanelPin()}
           >
-            {ui.panelPinned ? (
-              <Pin className={panelIconClassName} />
-            ) : (
-              <PinOff className={panelIconClassName} />
-            )}
-          </PanelIconTileButton>
+            <PanelLeft className={panelIconClassName} />
+          </PanelIconTileToggle>
         }
       />
 
