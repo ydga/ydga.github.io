@@ -215,7 +215,7 @@ export function DesignerShell() {
     <AppShell
       overlay={
         !ui.panelPinned && ui.isPanelVisible ? (
-          <div className="pointer-events-none absolute inset-y-2 right-2 z-40 flex w-[var(--panel-width)]">
+          <div className="pointer-events-none absolute top-4 right-4 bottom-4 z-40 flex w-[calc(var(--panel-width)-8px)]">
             <div className="pointer-events-auto flex min-h-0 w-full flex-col overflow-hidden rounded-[18px] border border-border/30 bg-background shadow-xl">
               <ContextPanel layout="floating" {...contextPanelProps} />
             </div>
