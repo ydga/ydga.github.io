@@ -92,6 +92,15 @@ function sanitizeFilename(name: string) {
   return trimmed.replace(/[^\w\- ]+/g, "").replace(/\s+/g, "-")
 }
 
+function buildExportBasename(pageName: string, jobIndex: number, jobCount: number) {
+  const base = sanitizeFilename(pageName)
+  if (jobCount <= 1) {
+    return base
+  }
+
+  return `${base}-page-${jobIndex + 1}`
+}
+
 export async function downloadExport(
   settings: CanvasSettings,
   sourceCanvas: HTMLCanvasElement | null,
@@ -113,8 +122,21 @@ export async function downloadExport(
   ])
 }
 
+function waitForNextDownload(ms = 400) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
+}
+
 export async function downloadExports(jobs: ExportJob[]) {
-  for (const job of jobs) {
+  const jobCount = jobs.length
+
+  for (let index = 0; index < jobs.length; index += 1) {
+    const job = jobs[index]
+    if (index > 0) {
+      await waitForNextDownload()
+    }
+
     const settings = mergeExportOverrides(job.settings, job.overrides)
     const exportCanvas = await renderExportCanvas(
       settings,
@@ -122,7 +144,7 @@ export async function downloadExports(jobs: ExportJob[]) {
       job.layers
     )
     const exportDimensions = getExportDimensions(settings)
-    const baseName = sanitizeFilename(job.pageName)
+    const baseName = buildExportBasename(job.pageName, index, jobCount)
     const sizeLabel = `${exportDimensions.exportWidthPx}x${exportDimensions.exportHeightPx}`
 
     if (isScreenDocument(settings)) {
@@ -159,5 +181,8 @@ function triggerDownload(href: string, filename: string) {
   const link = document.createElement("a")
   link.download = filename
   link.href = href
+  link.rel = "noopener"
+  document.body.appendChild(link)
   link.click()
+  link.remove()
 }

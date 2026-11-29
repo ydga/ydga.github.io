@@ -6,6 +6,11 @@ import {
 import { GuidesSettingsSection } from "@/features/designer/components/settings/guides-settings-section"
 import type { CanvasSettings } from "@/features/designer/model/types"
 import type { DesignerDispatch } from "@/features/designer/state/use-designer-settings"
+import {
+  PanelEmpty,
+  PanelEmptyDescription,
+  PanelEmptyTitle,
+} from "@workspace/ui/components/app-shell"
 import { panelSectionClassName } from "@workspace/ui/components/settings/settings-field-styles"
 
 type PageSettingsPanelProps = {
@@ -35,11 +40,11 @@ export function PageSettingsPanel({
 
 export function ObjectSettingsPanel() {
   return (
-    <div className="flex flex-col gap-3 py-8 text-center text-xs text-muted-foreground">
-      <p className="font-medium text-foreground">Object settings</p>
-      <p>
+    <PanelEmpty className="gap-3">
+      <PanelEmptyTitle>Object settings</PanelEmptyTitle>
+      <PanelEmptyDescription>
         Select an element to edit its properties. Coming with element tools.
-      </p>
-    </div>
+      </PanelEmptyDescription>
+    </PanelEmpty>
   )
 }

@@ -90,16 +90,10 @@ function applySyncTemplates(
   return next
 }
 
-export function useExportSelection(
-  frames: DesignerFrame[],
-  activeFrameId: string
-) {
+export function useExportSelection(frames: DesignerFrame[]) {
   const [entries, setEntries] = useState<Record<string, PageExportEntry>>(() =>
     Object.fromEntries(
-      frames.map((frame) => [
-        frame.id,
-        createEntry(frame, frame.id === activeFrameId),
-      ])
+      frames.map((frame) => [frame.id, createEntry(frame, true)])
     )
   )
 
@@ -114,7 +108,7 @@ export function useExportSelection(
       const next: Record<string, PageExportEntry> = {}
 
       for (const frame of frames) {
-        next[frame.id] = current[frame.id] ?? createEntry(frame, false)
+        next[frame.id] = current[frame.id] ?? createEntry(frame, true)
       }
 
       return next

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import { ContextPanel } from "@/features/designer/components/layout/context-panel"
 import { MainStage } from "@/features/designer/components/layout/main-stage"
+import { AppShell } from "@workspace/ui/components/app-shell"
 import { useDesignerFrames } from "@/features/designer/state/use-designer-frames"
 import { useDesignerLayers } from "@/features/designer/state/use-designer-layers"
 import { useDesignerUi } from "@/features/designer/state/use-designer-ui"
@@ -194,8 +195,7 @@ export function DesignerShell() {
   )
 
   return (
-    <div className="relative h-svh overflow-hidden bg-background">
-      <div className="flex h-full min-h-0 pt-2 pb-2 pl-2">
+    <AppShell>
         <MainStage
           ui={ui}
           frames={frames}
@@ -242,7 +242,6 @@ export function DesignerShell() {
           onRemoveLayer={layers.removeLayer}
           onShapeFillImageUpload={layers.setShapeFillImage}
         />
-      </div>
-    </div>
+    </AppShell>
   )
 }
