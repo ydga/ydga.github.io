@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 
 import { getDocumentIntent } from "@/features/designer/lib/document-intent"
 import {
@@ -103,13 +103,6 @@ function mergeEntriesForFrames(
   return next
 }
 
-function resolveEntry(
-  entries: Record<string, PageExportEntry>,
-  frame: DesignerFrame
-): PageExportEntry {
-  return entries[frame.id] ?? createEntry(frame, true)
-}
-
 export function useExportSelection(frames: DesignerFrame[]) {
   const [entries, setEntries] = useState<Record<string, PageExportEntry>>(() =>
     Object.fromEntries(
@@ -119,15 +112,14 @@ export function useExportSelection(frames: DesignerFrame[]) {
 
   const [syncSettings, setSyncSettings] = useState(false)
 
-  const frameIdsKey = frames.map((frame) => frame.id).join("|")
-
-  useEffect(() => {
-    setEntries((current) => mergeEntriesForFrames(current, frames))
-  }, [frameIdsKey, frames])
+  const resolvedEntries = useMemo(
+    () => mergeEntriesForFrames(entries, frames),
+    [entries, frames]
+  )
 
   const orderedEntries = useMemo(
-    () => frames.map((frame) => resolveEntry(entries, frame)),
-    [frames, entries]
+    () => frames.map((frame) => resolvedEntries[frame.id]!),
+    [frames, resolvedEntries]
   )
 
   const selectedEntries = useMemo(
