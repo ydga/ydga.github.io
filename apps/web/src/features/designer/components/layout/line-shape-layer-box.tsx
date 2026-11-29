@@ -157,13 +157,15 @@ export function LineShapeLayerBox({
   const clipId = `polygon-fill-clip-${layer.id}`
   const svgPoints = pointsToSvg(relativePoints, displayScale)
 
-  const activePointIndex =
+  let activePointIndex: number | null = null
+  if (
     isSelected &&
     selectedPointIndex != null &&
     selectedPointIndex >= 0 &&
     selectedPointIndex < relativePoints.length
-      ? selectedPointIndex
-      : null
+  ) {
+    activePointIndex = selectedPointIndex
+  }
 
   useEffect(() => {
     const pointIndex = activePointIndex
