@@ -203,17 +203,9 @@ export function useDesignerUi() {
     })
   }, [toolbarTool, selection, panelPinned])
 
-  const floatingPanelShowsForToolbar =
-    panelOpen &&
-    (toolbarTool === "export" ||
-      toolbarTool === "document" ||
-      (toolbarTool === "pointer" &&
-        selection.kind === "page" &&
-        panelMode === "layers"))
-
   const isPanelVisible = panelPinned
     ? panelOpen
-    : selection.kind === "element" || floatingPanelShowsForToolbar
+    : selection.kind === "element"
 
   const zoomFit = useCallback(() => {
     setZoomMode("fit")
