@@ -3,8 +3,10 @@ import type { BackgroundSettings } from "@/features/designer/model/types"
 import { DEFAULT_CANVAS_SETTINGS } from "@/features/designer/model/defaults"
 
 export const DEFAULT_SHAPE_FILL = "#6366f1"
-export const DEFAULT_SHAPE_STROKE = "#111827"
-export const DEFAULT_SHAPE_STROKE_WIDTH = 2
+export const DEFAULT_SHAPE_STROKE = "#000000"
+export const DEFAULT_SHAPE_STROKE_WIDTH = 0
+/** Open paths (line, pen) stay visible when stroke width is unset. */
+export const DEFAULT_LINE_STROKE_WIDTH = 2
 export const DEFAULT_SHAPE_OPACITY = 100
 /** Common dashed stroke defaults (trim-space px). */
 export const DEFAULT_STROKE_DASH = 8
@@ -100,13 +102,13 @@ export function isShapeFillTransparent(layer: ShapeLayer) {
 }
 
 export function resolveShapeLayerStroke(layer: ShapeLayer) {
-  if (isOpenPathShape(layer)) {
-    return layer.stroke ?? DEFAULT_SHAPE_STROKE
-  }
-  return layer.stroke ?? "transparent"
+  return layer.stroke ?? DEFAULT_SHAPE_STROKE
 }
 
 export function resolveShapeLayerStrokeWidth(layer: ShapeLayer) {
+  if (isOpenPathShape(layer)) {
+    return layer.strokeWidth ?? DEFAULT_LINE_STROKE_WIDTH
+  }
   return layer.strokeWidth ?? DEFAULT_SHAPE_STROKE_WIDTH
 }
 
