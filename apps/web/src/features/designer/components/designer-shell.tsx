@@ -226,7 +226,7 @@ export function DesignerShell() {
     onImageUpload: frames.setBackgroundImage,
     layers: layers.layers,
     activeFrameId: frames.activeFrameId,
-    onReorderLayers: layers.reorderLayers,
+    onReorderLayers: layers.reorderLayersById,
     onUpdateTextLayer: layers.updateTextLayer,
     onUpdateShapeLayer: layers.updateShapeLayer,
     onUpdateGroupLayer: layers.updateGroupLayer,
