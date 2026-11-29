@@ -1,4 +1,4 @@
-import { Pin, PinOff } from "lucide-react"
+import { PanelLeft } from "lucide-react"
 
 import { LayersPanel } from "@/features/designer/components/layers/layers-panel"
 import {
